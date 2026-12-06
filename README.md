@@ -1,0 +1,61 @@
+# Coriolis tools
+
+Browser-based prep and play tools for two tabletop games: *Coriolis: The Third Horizon* and *Coriolis: The Great Dark*. Unofficial and unaffiliated — bring your own books. Everything runs in the browser, and what you save stays in it.
+
+Published at https://jonathanpay.com/tools/ under the Tabletop Tools heading. This repository is the source; the site vendors a tagged release into its own `tools/` at build time, so the tools keep their existing addresses.
+
+Extracted from `jonathanpay/jonathanpay.github.io` in December 2026 with the history of every file.
+
+## The tools
+
+### Coriolis: The Third Horizon
+
+| Path | What it does |
+|---|---|
+| `tools/ctth-mission/` | Mission Board. Posts jobs for any group concept and rolls the trip there leg by leg: encounters, jumps, misfortunes. |
+| `tools/ctth-system/` | System. Charts a system's stars, bodies in AD and portal links, and rolls planets, gas giants and asteroid belts. |
+| `tools/ctth-atlas/` | Atlas. Builds a map from a blank page: star systems, portals, unstable portals, dangerous areas, and each system's worlds. |
+| `tools/ctth-sheets/` | Coriolis Sheets. Editable character, spaceship, system, mission and NPC sheets, generated from tables and printable. |
+| `tools/ctth-readings/` | Icon Readings. Reads the Icon deck as a spread — an NPC, the twist in a job, or the shape of a story. |
+
+### Coriolis: The Great Dark
+
+| Path | What it does |
+|---|---|
+| `tools/ctgd-voyage/` | Voyage Chart Table. Plots Slipstream routes across the Charted Sphere and runs the voyage with Hull and Morale tracked. |
+| `tools/ctgd-delve/` | Delve Table. Rolls a ruin through the whole creation chain, paints its map, then runs the descent with supply, hazards, scans, camps, shards and a log. |
+| `tools/ctgd-sheets/` | Great Dark Sheets. Editable Explorer, ship, NPC, delve and voyage log sheets, printable in A4 landscape. |
+
+### Shared
+
+`tools/ctth-campaign.js` and `tools/ctgd-campaign.js` are the campaign stores — the tools for one game share a campaign through them. `tools/ctth-horizon.js` and `tools/ctgd-sphere.js` hold each game's map geometry.
+
+The tools load these with absolute paths (`/tools/ctth-campaign.js`), so they must be served from `/tools/`, not from a subdirectory.
+
+## Private data
+
+Two tools read tables transcribed from the printed rulebooks. **That data is never committed here.** It lives in the private `jonathanpay/coriolis-rpg` repository under `Tools Data/`, as `*.private.json`, and is imported on each tool's Data tab, where it is held in that browser's localStorage only.
+
+| Tool | File |
+|---|---|
+| `tools/ctgd-delve/` | `ctgd-delve-data.private.json` |
+| `tools/ctgd-sheets/` | `ctgd-sheets-tables.private.json` |
+
+`.gitignore` blocks `*.private.json` and `/private/`, and `tests/ctgd-campaign.test.mjs` fails if either rule goes missing or if book text is found in a committed file. Leave both in place.
+
+`_notes/ctgd-tools-prd.md` is the Great Dark tools' spec. It names rules by section number and carries no rulebook text, no table contents and no effect wording. Keep it that way.
+
+## Tests
+
+    node --test "tests/*.test.mjs"
+
+122 of them, Node 22 or later, no dependencies. They cover the pure logic: campaign stores, delve generation and runtime, map geometry, and the sheet models.
+
+## Releasing to the site
+
+The site's `deploy.yml` checks out a tag from this repository and copies `tools/` into its own. So: commit, tag, push the tag, then bump `CORIOLIS_TOOLS_REF` in the site's workflow.
+
+    git tag -a v1.1.0 -m "What changed"
+    git push origin v1.1.0
+
+Until the tag in the site workflow moves, the live site keeps serving the previous release.
