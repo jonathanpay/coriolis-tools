@@ -23,7 +23,7 @@ if(!sheets.length)sheets=[newSheet('character')];
 if(!sheets.some(s=>s.id===active))active=sheets[0].id;
 const current=()=>sheets.find(s=>s.id===active);
 function status(s){$('#save-status').textContent=[s,saveWarning].filter(Boolean).join(' ');}
-function persist(){if(loadFailed){status(startupError);return;}try{localStorage.setItem(KEY,JSON.stringify({sheets,active,type}));saveWarning='';status('Saved in this browser.');}catch{saveWarning='Changes are not saved: browser storage is unavailable or full. Export a backup now.';status('');}}
+function persist(){if(loadFailed){status(startupError);return;}try{localStorage.setItem(KEY,JSON.stringify({sheets,active,type}));saveWarning='';status('Saved to this tabula.');}catch{saveWarning='Changes are not saved: browser storage is unavailable or full. Export a backup now.';status('');}}
 function touch(){current().updated=new Date().toISOString();persist();updateLibrary();pushSheet();}
 function title(s){return s.values.name||`Untitled ${TYPES[s.type].toLowerCase()}`;}
 function updateLibrary(){const l=$('#library');l.replaceChildren(...sheets.filter(s=>s.type===type).map(s=>el('option',{value:s.id,text:title(s)})));l.value=active;}
@@ -163,7 +163,7 @@ function render(){const s=current();type=s.type;$('#types').replaceChildren(...O
 function download(name,x){const url=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'})),a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function backup(list){return {format:'coriolis-sheets-backup/1',saved:new Date().toISOString(),sheets:list};}
 function readFile(callback){const input=$('#file');input.value='';input.onchange=async()=>{const f=input.files[0];if(!f)return;if(f.size>5*1024*1024)return status('Choose a JSON file smaller than 5 MB.');try{callback(JSON.parse(await f.text()));}catch(e){status(e.message||'Could not read that JSON file.');}};input.click();}
-function updateDataStatus(){const relevant=['system','mission'].includes(type),prefix=type==='system'?'w.':type==='mission'?'task.':null;$('#generate').disabled=!relevant||!data||!Object.keys(data.tables).some(k=>k.startsWith(prefix));$('#data-status').textContent=data?`${data.name} · ${Object.keys(data.tables).length} tables · ${dataSource}.`:'No tables loaded. Import a table pack to generate missions and systems.';$('#generate').textContent=relevant?'Fill empty '+(type==='system'?'bodies':'missions'):'Choose System or Mission';}
+function updateDataStatus(){const relevant=['system','mission'].includes(type),prefix=type==='system'?'w.':type==='mission'?'task.':null;$('#generate').disabled=!relevant||!data||!Object.keys(data.tables).some(k=>k.startsWith(prefix));$('#data-status').textContent=data?`${data.name} · ${Object.keys(data.tables).length} tables · ${dataSource}.`:'No ledger filed. Import one to generate missions and systems.';$('#generate').textContent=relevant?'Fill empty '+(type==='system'?'bodies':'missions'):'Choose System or Mission';}
 $('#new').onclick=()=>{const s=newSheet(type);sheets.push(s);active=s.id;persist();render();};
 $('#duplicate').onclick=()=>{const s=structuredClone(current());s.id=crypto.randomUUID();s.values.name=title(s)+' (copy)';sheets.push(s);active=s.id;persist();render();};
 $('#library').onchange=e=>{active=e.target.value;persist();render();};
@@ -177,15 +177,15 @@ $('#import-tables').onclick=()=>readFile(x=>{
     const next=validatePresets(x);
     try{localStorage.setItem(PRESETKEY,JSON.stringify(next));}catch{throw Error('Could not save the presets. Browser storage is unavailable or full.');}
     presets=next;render();
-    return status(`Imported ${next.npcs.length} NPC and ${next.ships.length} ship presets. They stay in this browser.`);
+    return status(`Imported ${next.npcs.length} NPC and ${next.ships.length} ship presets. They stay on this tabula.`);
   }
   const next=validateData(x);
   if(!Object.keys(next.tables).length)throw Error('That file has no filled-in tables yet. Type your books’ results into the n fields and import it again — see the Table data page.');
   try{localStorage.setItem(DATAKEY,JSON.stringify(next));}catch{throw Error('Could not save the tables. Browser storage is unavailable or full.');}
   data=next;dataSource='your import';updateDataStatus();
-  status(`Imported ${Object.keys(next.tables).length} tables. They stay in this browser.`);
+  status(`Imported ${Object.keys(next.tables).length} tables. They stay on this tabula.`);
 });
-$('#clear-tables').onclick=()=>{try{localStorage.removeItem(DATAKEY);localStorage.removeItem(PRESETKEY);}catch{}data=null;dataSource='';presets={npcs:[],ships:[]};render();updateDataStatus();status('Cleared the imported tables and presets from this browser. Your sheets are untouched.');};
+$('#clear-tables').onclick=()=>{try{localStorage.removeItem(DATAKEY);localStorage.removeItem(PRESETKEY);}catch{}data=null;dataSource='';presets={npcs:[],ships:[]};render();updateDataStatus();status('Cleared the imported tables and presets from this tabula’s phylactery. Your sheets are untouched.');};
 $('#template').onclick=()=>download('coriolis-tables-template.json',{format:FORMAT,name:'My campaign tables',tables:{'w.hook':{dice:'D66',rows:[{lo:11,hi:66,n:'An abandoned listening station',d:'Its beacon has started transmitting again.'}]},'task.agents':{dice:'D66',rows:[{lo:11,hi:66,n:'Recover a missing courier',d:'Follow the courier’s last transmission.'}]}}});
 $('#generate').onclick=()=>{try{const g=generator(data),s=current(),concept=Object.keys(CONCEPTS).find(k=>CONCEPTS[k]===s.values.concept)||'agents';const patches=s.entries.map(obj=>type==='system'?g.world(obj.kind||'Planet'):g.mission(concept));let filled=0;patches.forEach((patch,i)=>{for(const [k,v] of Object.entries(patch))if(s.entries[i][k]==null||s.entries[i][k]===''){s.entries[i][k]=v;filled++;}});s.values.rollLog=(s.values.rollLog?s.values.rollLog+'\n\n':'')+new Date().toISOString()+'\n'+g.log.join('\n');touch();render();status(`Filled ${filled} empty fields. Existing entries kept. Roll details are saved in the sheet export.`);}catch(e){status(e.message+' No sheet fields were changed.');}};
 const theme=$('#theme');try{theme.value=localStorage.getItem(THEMEKEY)||'auto';}catch{}function setTheme(){if(theme.value==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme.value;}setTheme();theme.onchange=()=>{setTheme();try{localStorage.setItem(THEMEKEY,theme.value);}catch{}};

@@ -188,7 +188,7 @@ textarea{resize:vertical;min-height:70px}
   <div>
     <div class="issued">Navigators Guild · chart table · year 188</div>
     <h1>Voyage Chart Table</h1>
-    <p class="sub">An unofficial voyage planner for <i>Coriolis: The Great Dark</i></p>
+    <p class="sub">Plot the course, then sail it week by week. An unofficial voyage planner for <i>Coriolis: The Great Dark</i></p>
   </div>
   <nav class="tabs" role="tablist" aria-label="Charts">
     <button class="tab" role="tab" id="tab-sphere" aria-selected="true" aria-controls="view-sphere">The Charted Sphere</button>
@@ -259,7 +259,7 @@ textarea{resize:vertical;min-height:70px}
   <div class="ledger">
     <div class="card" id="lh-card">
       <h2>The Lost Horizon</h2>
-      <p class="small">A redrawn schematic of the Lost Horizon map with a reconstructed key. Select a mark to read your notes on it, or a key entry to hide or show that kind of mark.</p>
+      <p class="small">A Guild copy of the Lost Horizon map, redrawn as a schematic with a reconstructed key. Select a mark to read your notes on it, or a key entry to hide or show that kind of mark.</p>
     </div>
     <div class="card">
       <h2>Key</h2>
@@ -605,7 +605,7 @@ function renderVoyage() {
   const v = activeVoyage();
   VC.append(h("h2",{text:"At the table"}));
   if (flashMsg) VC.append(h("p",{class:"small",style:"color:var(--warn)",text:flashMsg}));
-  if (!v) { VC.append(h("p",{class:"small muted",text:"No voyage has departed. Plan one in the Voyages tab, then mark its departure to run it here week by week."}), h("button",{class:"btn quiet",text:"Open Voyages",onclick:() => { location.hash = "voyages"; setTab("voyages"); }})); return; }
+  if (!v) { VC.append(h("p",{class:"small muted",text:"No ship has left port. Plan a voyage in the Voyages tab, then mark its departure to run it here week by week."}), h("button",{class:"btn quiet",text:"Open Voyages",onclick:() => { location.hash = "voyages"; setTab("voyages"); }})); return; }
   renderActive(v, VC);
 }
 function renderActive(v, box) {
@@ -679,12 +679,12 @@ function renderVoyagesTab() {
   list.forEach(x => box.append(h("button",{"aria-current": String(x.id === selectedId && mode !== "new"), onclick:() => { mode = "list"; selectedId = x.id; store.set("gd-selected-voyage", x.id); renderVoyagesTab(); }},
     h("div",{class:"small",text:`${x.ship} · ${SYS[x.legs[0].from].n} → ${SYS[x.legs[x.legs.length-1].to].n}`}),
     h("div",{class:"small muted data",text:`${x.id === activeId ? "At the table · " : ""}${x.phase === "done" ? `arrived · ${weeksSpent(x)} weeks` : `leg ${Math.min(x.legIndex+1, x.legs.length)} of ${x.legs.length} · ${phaseText(x)}`}`}))));
-  if (!list.length) VL.append(h("p",{class:"small muted",text:"No voyages yet. Plot a route on the Charted Sphere, then choose Plan a voyage on this route."}));
+  if (!list.length) VL.append(h("p",{class:"small muted",text:"No voyages entered in the book yet. Plot a route on the Charted Sphere, then choose Plan a voyage on this route."}));
   VL.append(box);
   if (currentPlan && canWrite) VL.append(h("button",{class:"btn quiet",style:"margin-top:10px",text:`New voyage: ${SYS[currentPlan.from].n} → ${SYS[currentPlan.to].n}`,onclick:() => { mode = "new"; pendingNew = currentPlan; renderVoyagesTab(); }}));
   if (mode === "new" && pendingNew) return renderNew(VM, pendingNew);
   const v = selectedId && voyages[selectedId];
-  if (!v) { VM.append(h("div",{class:"card"}, h("h2",{text:"Plan a voyage"}), h("p",{class:"small",text:"A voyage here is a ship, a route and a week-by-week schedule. For every week you can roll or choose the Slipstream hazard, the crew duty and, if your data file has event tables, a voyage event. With your data file loaded, the dice for their effects are rolled as you plan. When you run the voyage at the table, each week's plan is waiting beside the chart with the numbers filled in."}))); return; }
+  if (!v) { VM.append(h("div",{class:"card"}, h("h2",{text:"Plan a voyage"}), h("p",{class:"small",text:"A voyage, in the Guild’s reckoning, is a ship, a route and a week-by-week schedule. For every week you can roll or choose the Slipstream hazard, the crew duty and, if your data file has event tables, a voyage event. With your data file loaded, the dice for their effects are rolled as you plan. When you run the voyage at the table, each week's plan is waiting beside the chart with the numbers filled in."}))); return; }
   renderPlan(v);
 }
 
@@ -809,7 +809,7 @@ function slotRow(v, k, w, met) {
 let fleetSel = store.get("gd-fleet-sel") || "rigel";
 function renderFleet() {
   const L_ = $("#fleet-list"), M_ = $("#fleet-main"); if (!L_) return; L_.replaceChildren(); M_.replaceChildren();
-  L_.append(h("h2",{text:"The fleet"}), h("p",{class:"small muted",text:"Every Greatship and Slipstream Cruiser named in the core rules (11.2). Ships with stats, from your data file or your own edits, are marked."}));
+  L_.append(h("h2",{text:"The fleet"}), h("p",{class:"small muted",text:"Every Greatship and Slipstream Cruiser on the Guild’s register, as named in the core rules (11.2). Ships with stats, from your data file or your own edits, are marked."}));
   const groups = [["Greatships in service", f => f.cls === "GSV" && f.status === "active"], ["Slipstream Cruisers in service", f => f.cls === "SSC" && f.status === "active"], ["Missing", f => f.status === "missing"], ["Lost", f => f.status === "lost"], ["Decommissioned", f => f.status === "decommissioned"]];
   groups.forEach(([t, test]) => { const ships = fleet().filter(test); if (!ships.length) return; L_.append(h("h3",{text:t}));
     const box = h("div",{class:"fleetgrid"}); ships.forEach(f => box.append(h("button",{class:"shipbtn","aria-current":String(f.id === fleetSel),onclick:() => { fleetSel = f.id; store.set("gd-fleet-sel", f.id); renderFleet(); }}, h("span",{text:f.n}), f.hull ? h("span",{class:"chip pub",text:"Stats"}) : null))); L_.append(box); });
@@ -966,12 +966,12 @@ function renderData() {
     const conf = h("div",{class:"confirm"});
     book.append(h("div",{class:"row",style:"margin-top:8px"}, h("button",{class:"btn",type:"button",text:"Replace with another file",onclick:importData}), h("button",{class:"btn quiet",type:"button",text:"Remove data file",onclick:() => conf.replaceChildren(h("span",{class:"small",text:"Remove the data file from this browser? Your voyages stay."}), h("button",{class:"btn",type:"button",text:"Remove",onclick:() => { try { localStorage.removeItem("gd-data"); } catch {} location.reload(); }}), h("button",{class:"btn quiet",type:"button",text:"Keep",onclick:() => conf.replaceChildren()}))})), conf);
   } else {
-    book.append(h("p",{class:"small",text:"The page works without one: it plans routes, rolls the dice, names the table column and gives the page to look up. A data file adds what's in your books, in your own words: the hazard and duty results with their effects, voyage event tables, system charts, ship stats and notes on places. It stays in this browser and is never uploaded."}),
+    book.append(h("p",{class:"small",text:"The chart table works without one: it plans routes, rolls the dice, names the table column and gives the page to look up. A data file adds what’s in your books, in your own words: the hazard and duty results with their effects, voyage event tables, system charts, ship stats and notes on places. It stays in this browser, in the chart table’s own drawer, and is never sent anywhere."}),
       h("div",{class:"row",style:"margin-top:8px"}, h("button",{class:"btn primary",type:"button",text:"Import a data file",onclick:importData})));
   }
   book.append(st);
   const bk = h("div",{class:"card"}); M_.append(bk);
-  bk.append(h("h2",{text:"Backup"}), h("p",{class:"small",text:"Voyages, your ship edits and your Lost Horizon notes are saved in this browser only. Export a backup to keep them safe or move them to another device."}),
+  bk.append(h("h2",{text:"Backup"}), h("p",{class:"small",text:"Voyages, your ship edits and your Lost Horizon notes are kept in this chart table’s drawer, in this browser and nowhere else. Export a backup as a fair copy, to keep them safe or carry them to another table."}),
     h("div",{class:"row",style:"margin-top:8px"},
       h("button",{class:"btn",type:"button",text:"Export a backup",onclick:() => { const all = db && db.dump ? db.dump() : {}; download(`voyage-chart-table-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({format:"voyage-chart-table-backup/1", saved:new Date().toISOString(), db:all}, null, 1)); }}),
       h("button",{class:"btn quiet",type:"button",text:"Restore a backup",onclick:() => readFile(".json,application/json", text => { try { const x = JSON.parse(text); if (x.format !== "voyage-chart-table-backup/1" || !db || !db.load) throw 0; const all = db.dump(); for (const col in x.db) all[col] = { ...(all[col] || {}), ...x.db[col] }; db.load(all); location.reload(); } catch { st.textContent = "That file isn't a backup from this page."; } })})),

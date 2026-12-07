@@ -99,7 +99,7 @@ function renderRuin() {
   const d = cur(), box = $('#view-ruin');
   const bar = el('div', { class: 'bar' },
     el('button', { class: 'btn primary', text: d.items.era ? 'Roll everything unlocked' : 'Roll a ruin', onclick: () => { generate(d); touch(); renderRuin(); } }),
-    data ? null : el('span', { class: 'hint', text: 'No data file: results show table ids and rolled numbers. Import one on the Data tab to name them.' }));
+    data ? null : el('span', { class: 'hint', text: 'No data file: the Guild’s tables show only ids and rolled numbers. Import one on the Data tab to name the results.' }));
   const bg = stage('1 · Background', itemRow(d, 'Era', 'era'), itemRow(d, 'Purpose', 'purpose'), itemRow(d, 'Fate', 'fate'),
     chainsFate(d) ? [el('p', { class: 'hint', text: 'This fate chains a second purpose and fate.' }), itemRow(d, 'Purpose (2nd)', 'purpose2', true), itemRow(d, 'Fate (2nd)', 'fate2', true)] : null);
   const st = stage('2 · Structure', itemRow(d, 'Type', 'type'),
@@ -174,7 +174,7 @@ function renderMap() {
   const d = cur(), box = $('#view-map');
   if (!d.map) {
     const ready = d.items.depth && d.items.blight && d.nums.markers;
-    box.replaceChildren(el('div', { class: 'stage' }, el('h3', { text: 'Map' }), el('p', { text: 'Paint the structure of the delve on a grid, one cell to a marker, then place its entrances, key locations, Blight cores and oases on it.' }),
+    box.replaceChildren(el('div', { class: 'stage' }, el('h3', { text: 'Map' }), el('p', { text: 'Chart the delve as an Explorer would, one cell to a marker: paint its structure, then place its entrances, key locations, Blight cores and oases.' }),
       el('div', { class: 'bar' }, el('button', { class: 'btn primary', text: 'Generate a structure from the ruin', disabled: !ready, onclick: () => placeMap() }), el('button', { class: 'btn quiet', text: 'Start with a blank grid', onclick: () => { d.map = emptyMap(DEFAULT_W, Math.max(MAP_LIMITS.hMin, (d.nums.markers ? d.nums.markers.v : 24) + 4)); undo = []; touch(); renderMap(); } })),
       ready ? null : el('p', { class: 'hint', text: 'Roll a depth band and a Blight infestation on the Ruin tab to generate one.' })));
     return;
@@ -557,7 +557,7 @@ function renderLog() {
   const kinds = [...new Set(run.log.map(l => l.k))];
   let filter = '';
   const list = el('div', { class: 'loglist' });
-  const draw = () => list.replaceChildren(...(run.log.length ? run.log.filter(l => !filter || l.k === filter).map(l => el('div', { class: 'logrow' }, el('span', { class: 'tag', text: `S${Math.floor(l.s / STRETCHES_PER_SHIFT) + 1}·${(l.s % STRETCHES_PER_SHIFT) + 1}` }), el('span', { class: 'chip', text: l.k }), el('span', { text: l.t }))) : [el('p', { class: 'hint', text: 'Nothing logged yet. Moves, scans, hazards, supply and finds are recorded here as you play.' })]));
+  const draw = () => list.replaceChildren(...(run.log.length ? run.log.filter(l => !filter || l.k === filter).map(l => el('div', { class: 'logrow' }, el('span', { class: 'tag', text: `S${Math.floor(l.s / STRETCHES_PER_SHIFT) + 1}·${(l.s % STRETCHES_PER_SHIFT) + 1}` }), el('span', { class: 'chip', text: l.k }), el('span', { text: l.t }))) : [el('p', { class: 'hint', text: 'The delve log is empty. Moves, scans, hazards, supply and finds are entered here as the crew goes down.' })]));
   const fsel = el('select', { 'aria-label': 'Filter the log' }, el('option', { value: '', text: 'Everything' }), ...kinds.map(k => el('option', { value: k, text: k }))); fsel.addEventListener('change', () => { filter = fsel.value; draw(); });
   const note = el('input', { type: 'text', 'aria-label': 'Add a note to the log', placeholder: 'Add a note' });
   const add = () => { if (!note.value.trim()) return; addLog(run, 'note', note.value.trim()); note.value = ''; touch(); renderLog(); };
@@ -586,7 +586,7 @@ function renderData() {
     el('section', { class: 'card' }, el('h2', { text: 'Data file' }),
       el('p', { class: 'small', id: 'data-status', text: data ? `${data.name} · ${cov.filter(c => c.state === 'complete').length} of ${cov.length} tables complete.` : 'No data file loaded. The ruin and the map work without one; results show table ids and rolled numbers.' }),
       el('div', { class: 'row actions' }, el('button', { class: 'btn primary', id: 'import-data', text: 'Import data file', onclick: importData }), el('button', { class: 'btn quiet', id: 'remove-data', text: 'Remove', disabled: !data, onclick: removeData }), el('button', { class: 'btn quiet', text: 'Download template', onclick: template })),
-      el('p', { class: 'note', text: 'Your data file is a JSON file in format ctgd-delve-data/1 that holds the wording for each table. It is stored in this browser’s localStorage, only on this device, and is never uploaded. The page decides every dice roll and range; the file only names the results, by row position.' }),
+      el('p', { class: 'note', text: 'Your data file is a JSON file in format ctgd-delve-data/1 that holds the wording for each table, copied from your own books. It is kept in this browser’s localStorage, only on this device, and is never sent anywhere. The delve table decides every dice roll and range; the file only names the results, by row position.' }),
       dataMsg ? el('p', { class: 'status', role: 'status', text: dataMsg }) : null,
       data && data.ignored.length ? el('p', { class: 'note', text: `Ignored tables this page does not use: ${data.ignored.join(', ')}.` }) : null,
       held.length ? el('p', { class: 'note', text: `Also kept for the Descent and Camp tabs (not built yet): ${held.join(', ')}.` }) : null),
