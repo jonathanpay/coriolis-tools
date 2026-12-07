@@ -180,6 +180,7 @@ $('#import-tables').onclick=()=>readFile(x=>{
     return status(`Imported ${next.npcs.length} NPC and ${next.ships.length} ship presets. They stay in this browser.`);
   }
   const next=validateData(x);
+  if(!Object.keys(next.tables).length)throw Error('That file has no filled-in tables yet. Type your books’ results into the n fields and import it again — see the Table data page.');
   try{localStorage.setItem(DATAKEY,JSON.stringify(next));}catch{throw Error('Could not save the tables. Browser storage is unavailable or full.');}
   data=next;dataSource='your import';updateDataStatus();
   status(`Imported ${Object.keys(next.tables).length} tables. They stay in this browser.`);

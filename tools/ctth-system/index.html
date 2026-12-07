@@ -312,7 +312,13 @@ if (!H) { document.body.append(h("p", { class:"nodata", text:"The horizon file (
 /* Book data: nothing from the books' table text ships with this page. Your data file, imported on the Data tab, lives in this browser. */
 const FORMAT = "mission-board-data/1";
 const DATA = (() => { const x = store.get("mb-data", null); return x && x.format === FORMAT ? x : null; })();
-const T = (DATA && DATA.tables) || {};
+// The template people fill in from their own books arrives with every result
+// blank. A table still waiting to be typed up counts as not supplied, so the
+// tool names the table and result to read instead of rolling an empty string.
+// A row's count is machinery and present in the blank template, so it is not
+// evidence that anyone has filled the table in: only a name is.
+const supplied = t => t && Array.isArray(t.rows) && t.rows.some(r => r && typeof r.n === "string" && r.n.trim());
+const T = Object.fromEntries(Object.entries((DATA && DATA.tables) || {}).filter(([, t]) => supplied(t)));
 
 /* ---------- dice ---------- */
 const d6 = () => 1 + Math.floor(Math.random() * 6);
@@ -873,7 +879,7 @@ function renderData() {
     h("p", { class:"note", text:"Restoring adds the backup's world log entries to yours, and replaces the world and your systems list. The board, the trips and the jobs are left alone. A backup from the older single-page tool still restores its world and its systems list." }));
   M.append(bk);
   Sd.append(h("div", { class:"card" }, h("h2", { text:"The data file" }), h("p", { class:"small", text:`A JSON file with format "${FORMAT}". Every part is optional. The README beside this page describes each field: the system generator's tables, its hooks and its factions, and the systems it adds to the map. The mission tables it carries are read in the Mission tool.` }),
-    h("p", { class:"small" }, h("a", { href:"https://github.com/jonathanpay/jonathanpay.github.io/tree/master/tools/ctth-system", text:"Read the README on GitHub" }))));
+    h("p", { class:"small" }, h("a", { href:"../ctth-data/", text:"Get the template and a how-to" }), " · ", h("a", { href:"https://github.com/jonathanpay/jonathanpay.github.io/tree/master/tools/ctth-system", text:"Read the README on GitHub" }))));
 }
 function importData(st) { readFile(text => { try { const x = JSON.parse(text); if (x.format !== FORMAT) throw 0; if (!store.set("mb-data", x)) throw 0; location.reload(); } catch { st.textContent = "That file isn't a data file for this page, or this browser couldn't store it."; } }); }
 

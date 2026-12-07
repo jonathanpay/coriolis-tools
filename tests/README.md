@@ -4,7 +4,7 @@ Run from the repo root with Node 22 or later:
 
     node --test "tests/*.test.mjs"
 
-129 tests, no dependencies. They cover the pure logic of the tools in `tools/`: the campaign stores, delve generation and runtime, map geometry, and the sheet models. Anything that needs a browser is not tested here.
+132 tests, no dependencies. They cover the pure logic of the tools in `tools/`: the campaign stores, delve generation and runtime, map geometry, and the sheet models. Anything that needs a browser is not tested here.
 
 ## The two kinds
 
