@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Table data · Coriolis: The Third Horizon tools</title>
+<title>Records desk · Table data for the Coriolis: The Third Horizon tools</title>
 <meta name="description" content="How to fill in a JSON template with the tables from your own Coriolis: The Third Horizon books, and load it into the Mission Board, System and Coriolis Sheets tools.">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,12 @@ td code{white-space:nowrap}
 .note{background:var(--sheet);border-left:3px solid var(--teal);padding:.8rem 1rem;margin:1.25rem 0;font-size:.95rem}
 .back{font-family:var(--font-data);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--muted);text-decoration:none;display:inline-block;margin-bottom:1.5rem}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);font-size:.9rem;color:var(--muted)}
+.issued{font-family:var(--font-data);font-size:.8rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 .4rem}
+.ooc{border:1px dashed var(--line-soft);border-radius:4px;padding:.75rem 1rem;margin:1.25rem 0;font-family:var(--font-data);font-size:.98rem;line-height:1.5}
+.ooc::before{content:"Out of character";display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:.3rem}
+.ooc p{margin:.35rem 0}
+.sign{font-style:italic;color:var(--muted);margin:2.5rem 0 0}
+footer .ooc{margin:0}
 </style>
 </head>
 <body>
@@ -50,28 +56,37 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);fo
 
 <a class="back" href="../">&larr; All tools</a>
 
+<p class="issued">Free League field office · Records desk</p>
 <h1>Table data<span class="slash"> /</span></h1>
-<p class="dek">The tools roll the dice and chain the modifiers. The words on the tables come from you.</p>
+<p class="dek">Our terminals know the dice. The words have to come from your own archive.</p>
 
-<p>The Mission Board, System and Coriolis Sheets carry the dice, the roll ranges, the table ids and the arithmetic. They carry none of the books' table entries, because those belong to Free League. So that a roll can say <em>Judicator</em> rather than <em>read Table 19, result 31</em>, you give each tool a data file with the entries typed from <strong>your own copy</strong> of the books.</p>
+<p>Every terminal in this office can throw the dice, read a range and chain a modifier. The Bulletin board does it for jobs, the chart office for systems, and the sheet press for crews, ships and the people you meet. None of them carries the entries. Those were compiled by others and stay under their seal, so the board will tell you to <em>read Table 19, result 31</em> and leave you to look it up.</p>
 
-<p>This page explains that file and gives you an empty one to fill in.</p>
+<p>To have it say <em>Judicator</em> instead, you bring us a ledger: the entries copied out of <strong>your own copy</strong> of the books, one line per result. The desk hands out blank ledgers with every table ruled and numbered. You do the inking.</p>
 
-<p><a class="btn" href="ctth-data-template.json" download>Download the template (JSON)</a></p>
+<p><a class="btn" href="ctth-data-template.json" download>Draw a blank ledger (JSON)</a></p>
 
-<div class="note">
-<strong>Nothing you load leaves your browser.</strong> There is no upload and no account. The file is held in that browser's storage, on that device, and no one else can see it — not even the tools' author.
+<div class="ooc">
+<p>The “books” are the <em>Coriolis: The Third Horizon</em> rulebooks you own. The “ledger” is a JSON file. This page explains it and gives you an empty one to fill in.</p>
 </div>
 
-<h2>Why the tools ship empty</h2>
+<div class="note">
+<strong>Nothing you file here leaves your terminal.</strong> No transmission, no registry, no clerk reading over your shoulder. The ledger is held in that terminal’s memory alone, and nobody else can see it. Not even the office’s founder.
+</div>
 
-<p>Earlier versions of Coriolis Sheets did bundle a table pack, built from the Atlas Compendium, and served it publicly. That was the wrong call: a roll range is structure, but a table's entries are the book's own words, and 455 of them together amount to the book's tables. They were taken out in December 2026, and the tools now start empty. A test in this repository fails if a pack ever lands here again.</p>
+<h2>Why the ledgers come blank</h2>
 
-<p>The practical effect: a fresh visit to Coriolis Sheets lets you make, edit, print and share sheets, but generation is off until you import something. That is the trade, and it is the honest one.</p>
+<p>The sheet press used to go out loaded. An earlier issue carried a full pack copied from the Atlas Compendium and posted it where anyone in the Horizon could read it. That was the wrong call. A roll range is only a frame; the entries are the compilers’ own words, and 455 of them together amount to their tables. The pack was struck from the archive, and a warden now watches it: if a copied pack ever turns up there again, the alarm sounds.</p>
 
-<h2>What's in the template</h2>
+<p>So a fresh terminal will still make, edit, print and share sheets, but it won’t generate anything until you file a ledger. That’s the trade, and it’s the honest one.</p>
 
-<p>Fifty tables, each with its dice and roll ranges already set out, and every result blank. You type in the results.</p>
+<div class="ooc">
+<p>The bundled pack was removed in December 2026. The “warden” is a test in the tools’ repository that fails if book text is ever committed.</p>
+</div>
+
+<h2>What a blank ledger holds</h2>
+
+<p>Fifty tables, each with its dice and its roll ranges ruled in, and every result left empty. You write in the results.</p>
 
 <pre><code>"w.size": {
   "dice": "2D6",
@@ -84,38 +99,38 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);fo
 <table>
 <thead><tr><th>Field</th><th>What to do with it</th></tr></thead>
 <tbody>
-<tr><td><code>n</code></td><td>The result as your table names it — the line that shows when you roll. This is the bit to fill in.</td></tr>
-<tr><td><code>d</code></td><td>Optional. A longer note shown under the result. Leave it empty if you don't want one.</td></tr>
+<tr><td><code>n</code></td><td>The result as your book names it: the line that comes up when the dice land. This is the part you ink.</td></tr>
+<tr><td><code>d</code></td><td>Optional. A longer note shown under the result. Leave it empty if you don’t want one.</td></tr>
 <tr><td><code>lo</code>, <code>hi</code></td><td>The roll range. Leave these alone unless your printing differs.</td></tr>
-<tr><td><code>count</code></td><td>Only in <code>w.factionCount</code>. A number, or dice such as <code>"D6"</code>. Leave it; fill in <code>n</code>.</td></tr>
+<tr><td><code>count</code></td><td>Only in <code>w.factionCount</code>. A number, or dice such as <code>"D6"</code>. Leave it, and fill in <code>n</code>.</td></tr>
 </tbody>
 </table>
 
-<p>A roll landing outside a table reads as its first or last row, so modified rolls need no extra rows.</p>
+<p>A roll that lands off the edge of a table, after modifiers, reads as its first or last line, so you don’t need extra rows for it.</p>
 
-<h3>The one table that arrives filled in</h3>
+<h3>The one table that comes inked</h3>
 
-<p><code>mission.type</code> comes with its <code>d</code> field written, like this:</p>
+<p><code>mission.type</code> arrives with its <code>d</code> field already written, like this:</p>
 
 <pre><code>{ "lo": 56, "hi": 61, "n": "Difficult",
   "d": "Within system | 2 | 4D6 | 1 | Difficult" }</code></pre>
 
-<p>Those five fields are the mission generator's own arithmetic — destination, how many complications, the dice for the base reward, how many extra rewards, and the difficulty — and the generator refuses to run without them. They are machinery, not prose, so they sit on the page's side of the line. Leave that table as it is.</p>
+<p>Those five fields are the Bulletin board’s own reckoning: the destination, how many complications, the dice for the base reward, how many extra rewards, and the difficulty. The board won’t post a job without them. They’re our machinery, not anyone’s prose, so they stay on our side of the seal. Leave that table as it is.</p>
 
-<p class="note">An earlier draft of this template also arrived with <code>w.spaceport</code> filled in, on the grounds that it held modifiers. Six of those values were the book's own result names. They are blanked now, and the test that checks this template is empty would catch it today.</p>
+<p class="note">An earlier blank went out with <code>w.spaceport</code> inked too, on the grounds that it only held modifiers. Six of those values were the book’s own result names. They’ve been struck, and the warden checks every row of this blank for exactly that now.</p>
 
-<h2>Filling it in</h2>
+<h2>Inking your ledger</h2>
 
 <ol>
-<li>Open the template in a plain text editor. Word processors substitute curly quotes, which break JSON.</li>
-<li>Find a table by its id — <code>employer.agents</code>, <code>w.atmosphere</code> — and type each result between the quotes after <code>"n":</code>.</li>
-<li>Keep the quotes, commas and braces. A quotation mark inside a result is written <code>\"</code>.</li>
-<li>Save it. The tool will tell you if it can't read the file.</li>
+<li>Open the blank in a plain text editor. Word processors swap in curly quotes, and the terminals can’t read past them.</li>
+<li>Find a table by its id, such as <code>employer.agents</code> or <code>w.atmosphere</code>, and write each result between the quotes after <code>"n":</code>.</li>
+<li>Keep the quotes, commas and braces where they are. A quotation mark inside a result is written <code>\"</code>.</li>
+<li>Save it. The terminal will tell you if it can’t read the file.</li>
 </ol>
 
-<p><strong>One table at a time is fine.</strong> A table whose results are all blank counts as not supplied, and the tool falls back to naming the table and result for you to read. But once a table has <em>any</em> entry, every row in it is used as written — so finish a table or leave it alone, or half of its rolls come back empty.</p>
+<p><strong>One table at a time is fine.</strong> A table with every result blank counts as not filed, and the terminal goes back to naming the table and result for you to look up. But once a table has <em>any</em> entry, every line in it is used as written. Finish a table or leave it alone, or half its rolls come back empty.</p>
 
-<h2>The tables</h2>
+<h2>The ledger’s index</h2>
 
 <table>
 <thead><tr><th>Id</th><th>What it is</th><th>Dice</th></tr></thead>
@@ -130,16 +145,16 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);fo
 <tr><td><code>w.beltSize</code>, <code>w.beltComp</code>, <code>w.beltChar</code></td><td>Asteroid belts</td><td>D6, D6, 2D6</td></tr>
 <tr><td><code>w.hook</code></td><td>A reason to go there</td><td>D66</td></tr>
 <tr><td><code>w.factionCount</code>, <code>w.faction</code></td><td>Factions on a world</td><td>D6, 2D6</td></tr>
-<tr><td><code>mission.type</code></td><td>Mission difficulty and numbers — <em>already filled in</em></td><td>D66</td></tr>
+<tr><td><code>mission.type</code></td><td>Mission difficulty and the board’s numbers. <em>Already inked</em></td><td>D66</td></tr>
 </tbody>
 </table>
 
-<p>The seven group concepts are <code>agents</code>, <code>mercenaries</code>, <code>explorers</code>, <code>pilgrims</code>, <code>entertainers</code>, <code>nomads</code> and <code>traders</code>. Pilgrims, entertainers and nomads have no <code>location</code> table of their own and borrow the agents' one.</p>
+<p>The board posts work for seven kinds of crew: <code>agents</code>, <code>mercenaries</code>, <code>explorers</code>, <code>pilgrims</code>, <code>entertainers</code>, <code>nomads</code> and <code>traders</code>. Pilgrims, entertainers and nomads have no <code>location</code> table of their own; they borrow the agents’.</p>
 
-<h2>Loading it</h2>
+<h2>Filing it</h2>
 
 <table>
-<thead><tr><th>Tool</th><th>Where</th></tr></thead>
+<thead><tr><th>Terminal</th><th>Where</th></tr></thead>
 <tbody>
 <tr><td><a href="../ctth-mission/">Mission Board</a></td><td>Data tab → <strong>Import a data file</strong></td></tr>
 <tr><td><a href="../ctth-system/">System</a></td><td>Data tab → <strong>Import a data file</strong></td></tr>
@@ -147,18 +162,26 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);fo
 </tbody>
 </table>
 
-<p>The template uses the Mission Board's format, which all three read. The Mission Board and System share one stored copy; Coriolis Sheets keeps its own, so import it there as well if you want generation on the sheets. An import replaces whatever was there before, so keep your filled-in JSON as the master copy.</p>
+<p>The blank is ruled in the Bulletin board’s format, which all three terminals read. The Mission Board and System share one filed copy. Coriolis Sheets keeps its own, so file it there as well if you want the press to generate. Filing a ledger replaces whatever was filed before, so keep your inked copy somewhere safe.</p>
 
-<h3>NPC and ship presets</h3>
+<h3>Faces and hulls</h3>
 
-<p>Coriolis Sheets also takes a presets file — NPC archetypes and ship models — in format <code>coriolis-sheets-presets/1</code>. The same Import button accepts it, told apart by its format. There's no template for it here yet; the shape is a <code>label</code> and a <code>values</code> object per entry, with ship entries also carrying <code>tables.modules</code>.</p>
+<p>The sheet press also takes a register of NPC archetypes and ship models, in format <code>coriolis-sheets-presets/1</code>. The same Import button accepts it and tells the two apart by their format. The desk has no blank for it yet. Each entry is a <code>label</code> and a <code>values</code> object, and ship entries also carry <code>tables.modules</code>.</p>
 
-<h2>Where it's kept</h2>
+<h2>Where it’s kept</h2>
 
-<p>Each tool stores the file in <code>localStorage</code>, so it survives visits and restarts. It's gone if you clear site data, use a private window, or move to another browser or device. Keep the JSON file as your master copy and re-import when you need to. In Coriolis Sheets, <strong>Clear imported data</strong> removes the tables and presets from that browser and leaves your sheets untouched.</p>
+<p>Each terminal keeps your ledger in its own memory, so it survives between visits and restarts. It’s lost if you wipe the terminal, work in a private window, or move to another terminal or device. Your inked file is the master copy: file it again whenever you need to. In Coriolis Sheets, <strong>Clear imported data</strong> removes the tables and presets from that terminal and leaves your sheets alone.</p>
+
+<div class="ooc">
+<p>“Terminal” means your browser on that device. The file sits in its <code>localStorage</code>, so clearing site data deletes it.</p>
+</div>
+
+<p class="sign">May the Messenger carry your words true, and the Judge find them honest.<br>— Records desk</p>
 
 <footer>
-<p>These are unofficial fan tools, not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan AB). <em>Coriolis: The Third Horizon</em> and its names are theirs. Type in the tables from a copy you own, for your own table. Please don't publish a filled-in file or pass one around — that's the thing this whole arrangement exists to avoid.</p>
+<div class="ooc">
+<p>These are unofficial fan tools, not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan AB). <em>Coriolis: The Third Horizon</em> and its names are theirs. Copy the tables from a copy you own, for your own table. Please don’t publish a filled-in file or pass one around. That’s the thing this whole arrangement exists to avoid.</p>
+</div>
 </footer>
 
 </main>
