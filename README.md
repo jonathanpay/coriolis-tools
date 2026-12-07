@@ -34,14 +34,19 @@ The tools load these with absolute paths (`/tools/ctth-campaign.js`), so they mu
 
 ## Private data
 
-Two tools read tables transcribed from the printed rulebooks. **That data is never committed here.** It lives in the private `jonathanpay/coriolis-rpg` repository under `Tools Data/`, as `*.private.json`, and is imported on each tool's Data tab, where it is held in that browser's localStorage only.
+Several tools read tables transcribed from the printed rulebooks. **That data is never committed here, and no tool ships with a pack.** It lives in the private `jonathanpay/coriolis-rpg` repository under `Tools Data/`, as `*.private.json`, and is imported in the browser, where it is held in that device's localStorage only. Nothing is fetched from the network.
 
 | Tool | File |
 |---|---|
 | `tools/ctgd-delve/` | `ctgd-delve-data.private.json` |
 | `tools/ctgd-sheets/` | `ctgd-sheets-tables.private.json` |
+| `tools/ctth-sheets/` | `ctth-sheets-tables.private.json`, `ctth-sheets-presets.private.json` |
 
-`.gitignore` blocks `*.private.json` and `/private/`, and `tests/ctgd-campaign.test.mjs` fails if either rule goes missing or if book text is found in a committed file. Leave both in place.
+A tool with no pack still works for editing, printing, backup and campaign sharing; only generation is off, and it says so.
+
+`tests/private-data.test.mjs` is the guard. It fails if a tracked file declares any book-derived format, if a tracked file is named `*.private.*`, or if `.gitignore` loses its `*.private.json` or `/private/` rule. When a tool gains a data file, add its format to `BOOK_FORMATS` there.
+
+It was narrower until December 2026 — it only knew `ctgd-*` formats — which is how The Third Horizon's Atlas Compendium tables sat in a public repository: they declare `coriolis-sheets-data/1`, so nothing looked at them.
 
 `_notes/ctgd-tools-prd.md` is the Great Dark tools' spec. It names rules by section number and carries no rulebook text, no table contents and no effect wording. Keep it that way.
 
@@ -49,7 +54,13 @@ Two tools read tables transcribed from the printed rulebooks. **That data is nev
 
     node --test "tests/*.test.mjs"
 
-122 of them, Node 22 or later, no dependencies. They cover the pure logic: campaign stores, delve generation and runtime, map geometry, and the sheet models.
+129 of them, Node 22 or later, no dependencies. They cover the pure logic: campaign stores, delve generation and runtime, map geometry, and the sheet models.
+
+Five check a real table pack against the printed books, so they are skipped unless the private data is to hand. To run them, point `CORIOLIS_DATA` at the directory holding it:
+
+    CORIOLIS_DATA="../coriolis-rpg/Tools Data" node --test "tests/*.test.mjs"
+
+A `coriolis-rpg` clone sitting beside this one is found without the variable.
 
 ## Releasing to the site
 

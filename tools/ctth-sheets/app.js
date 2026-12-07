@@ -1,5 +1,17 @@
 import {TYPES,CONCEPTS,identity,attributes,skills,bodyFields,missionFields,npcFields,newSheet,validateArchive,validateData,generator,FORMAT} from './model.js';
-const $=s=>document.querySelector(s),KEY='ctth-sheets-v1',DATAKEY='ctth-sheets-tables-v1',THEMEKEY='ctth-sheets-theme';
+const $=s=>document.querySelector(s),KEY='ctth-sheets-v1',DATAKEY='ctth-sheets-tables-v1',PRESETKEY='ctth-sheets-presets-v1',THEMEKEY='ctth-sheets-theme';
+const PRESETFORMAT='coriolis-sheets-presets/1';
+/* The generation tables and the NPC and ship presets are the books' contents, so
+ * none of it ships with the tool: both are imported from your own copy and kept
+ * in this browser. Until then the sheets are blank and editable, and generation
+ * is off. See README.md for both file formats. */
+function validatePresets(x){
+  if(!x||typeof x!=='object'||x.format!==PRESETFORMAT)throw Error(`That file is not in format ${PRESETFORMAT}.`);
+  const list=k=>Array.isArray(x[k])?x[k].filter(p=>p&&typeof p.label==='string'&&p.values&&typeof p.values==='object'):[];
+  const out={npcs:list('npcs'),ships:list('ships')};
+  if(!out.npcs.length&&!out.ships.length)throw Error('That presets file has no usable NPCs or ships.');
+  return out;
+}
 /* Sheets saved before the ctth rename live under coriolis-sheets-*; carry them over once. */
 try{for(const [from,to] of [['coriolis-sheets-v1',KEY],['coriolis-sheets-tables-v1',DATAKEY],['coriolis-sheets-theme',THEMEKEY]]){if(localStorage.getItem(to)==null){const v=localStorage.getItem(from);if(v!=null)localStorage.setItem(to,v);}}}catch{}
 const el=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='text')n.textContent=v;else if(k==='class')n.className=v;else n.setAttribute(k,v);}n.append(...children.flat().filter(x=>x!=null));return n;};
@@ -159,13 +171,24 @@ $('#export').onclick=()=>download('coriolis-sheet.json',backup([current()]));$('
 $('#restore').onclick=()=>readFile(x=>{const imported=validateArchive(x);if(sheets.length+imported.length>500)throw Error('Maximum 500 sheets per archive.');sheets.push(...imported);active=imported[0].id;type=imported[0].type;persist();render();status(`Imported ${imported.length} sheets. Existing sheets kept.`);});
 $('#delete').onclick=()=>$('#confirm').showModal();$('#confirm').addEventListener('close',()=>{if($('#confirm').returnValue!=='delete')return;sheets=sheets.filter(s=>s.id!==active);let next=sheets.find(s=>s.type===type);if(!next){next=newSheet(type);sheets.push(next);}active=next.id;persist();render();});
 $('#print').onclick=()=>{document.querySelectorAll('textarea').forEach(grow);window.print();};
-$('#import-tables').onclick=()=>readFile(x=>{const next=validateData(x);try{localStorage.setItem(DATAKEY,JSON.stringify(next));}catch{throw Error('Could not save the tables. Browser storage is unavailable or full.');}data=next;dataSource='visitor import';updateDataStatus();status('Tables imported in this browser. Launch data is unchanged.');});
-$('#default-tables').onclick=async()=>{try{localStorage.removeItem(DATAKEY);await loadDefault();status('Using launch tables.');}catch(e){status(e.message);}};
+/* One button for both files: a table pack or a presets pack, told apart by format. */
+$('#import-tables').onclick=()=>readFile(x=>{
+  if(x&&x.format===PRESETFORMAT){
+    const next=validatePresets(x);
+    try{localStorage.setItem(PRESETKEY,JSON.stringify(next));}catch{throw Error('Could not save the presets. Browser storage is unavailable or full.');}
+    presets=next;render();
+    return status(`Imported ${next.npcs.length} NPC and ${next.ships.length} ship presets. They stay in this browser.`);
+  }
+  const next=validateData(x);
+  try{localStorage.setItem(DATAKEY,JSON.stringify(next));}catch{throw Error('Could not save the tables. Browser storage is unavailable or full.');}
+  data=next;dataSource='your import';updateDataStatus();
+  status(`Imported ${Object.keys(next.tables).length} tables. They stay in this browser.`);
+});
+$('#clear-tables').onclick=()=>{try{localStorage.removeItem(DATAKEY);localStorage.removeItem(PRESETKEY);}catch{}data=null;dataSource='';presets={npcs:[],ships:[]};render();updateDataStatus();status('Cleared the imported tables and presets from this browser. Your sheets are untouched.');};
 $('#template').onclick=()=>download('coriolis-tables-template.json',{format:FORMAT,name:'My campaign tables',tables:{'w.hook':{dice:'D66',rows:[{lo:11,hi:66,n:'An abandoned listening station',d:'Its beacon has started transmitting again.'}]},'task.agents':{dice:'D66',rows:[{lo:11,hi:66,n:'Recover a missing courier',d:'Follow the courier’s last transmission.'}]}}});
 $('#generate').onclick=()=>{try{const g=generator(data),s=current(),concept=Object.keys(CONCEPTS).find(k=>CONCEPTS[k]===s.values.concept)||'agents';const patches=s.entries.map(obj=>type==='system'?g.world(obj.kind||'Planet'):g.mission(concept));let filled=0;patches.forEach((patch,i)=>{for(const [k,v] of Object.entries(patch))if(s.entries[i][k]==null||s.entries[i][k]===''){s.entries[i][k]=v;filled++;}});s.values.rollLog=(s.values.rollLog?s.values.rollLog+'\n\n':'')+new Date().toISOString()+'\n'+g.log.join('\n');touch();render();status(`Filled ${filled} empty fields. Existing entries kept. Roll details are saved in the sheet export.`);}catch(e){status(e.message+' No sheet fields were changed.');}};
-async function loadDefault(){const response=await fetch('./data/launch-tables.json');if(!response.ok)throw Error('Launch tables could not be loaded. You can import a local table pack.');data=validateData(await response.json());dataSource='launch data';updateDataStatus();}
 const theme=$('#theme');try{theme.value=localStorage.getItem(THEMEKEY)||'auto';}catch{}function setTheme(){if(theme.value==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme.value;}setTheme();theme.onchange=()=>{setTheme();try{localStorage.setItem(THEMEKEY,theme.value);}catch{}};
-try{const r=await fetch('./data/presets.json');if(r.ok)presets=await r.json();}catch{}
+try{const p=localStorage.getItem(PRESETKEY);if(p)presets=validatePresets(JSON.parse(p));}catch{}
 if(CAMPAIGN){
  $('#campaign-share').onclick=shareSheet;
  $('#campaign-import').onclick=()=>{const id=$('#campaign-pick').value;if(!id)return status('Choose something from the campaign first.');importEntity(type,id);};
@@ -175,4 +198,5 @@ if(CAMPAIGN){
 }
 render();if(startupError)status(startupError);else persist();
 if(CAMPAIGN)receive(CAMPAIGN.read());
-try{const imported=localStorage.getItem(DATAKEY);if(imported){data=validateData(JSON.parse(imported));dataSource='visitor import';updateDataStatus();}else await loadDefault();}catch(e){status(e.message);try{await loadDefault();}catch{updateDataStatus();}}
+try{const imported=localStorage.getItem(DATAKEY);if(imported){data=validateData(JSON.parse(imported));dataSource='your import';}}catch(e){status(e.message);}
+updateDataStatus();

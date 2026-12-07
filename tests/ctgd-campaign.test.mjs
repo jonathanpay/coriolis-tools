@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync, statSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 /* The campaign store is a plain browser script: give it the two globals it touches
@@ -206,41 +205,4 @@ test('the debounced saver coalesces keystrokes into one write per kind', async (
 test('the store makes no network calls and keeps its storage key out of the voyage tool\'s gd-* space', () => {
   assert.equal(/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/.test(source), false);
   assert.equal(/["']gd-/.test(source), false);
-});
-
-/* ---- Private-file guard: nothing in a ctgd data format may be committed except a sample. ----
- * The book's words live in private files the user imports in the browser. Any tracked
- * JSON under tools/ that declares a ctgd-* format must be named sample.json. */
-const root = new URL('..', import.meta.url).pathname;
-function trackedJson() {
-  try {
-    return execFileSync('git', ['ls-files', '-z', '--', 'tools'], { cwd: root, encoding: 'utf8' }).split('\0').filter(f => f.endsWith('.json'));
-  } catch {
-    const out = [];
-    const walk = d => { for (const n of readdirSync(join(root, d))) { const p = join(d, n); statSync(join(root, p)).isDirectory() ? walk(p) : n.endsWith('.json') && out.push(p); } };
-    walk('tools');
-    return out;
-  }
-}
-
-test('no tracked JSON under tools/ declares a ctgd-* format unless it is a sample.json', () => {
-  const offenders = [];
-  for (const f of trackedJson()) {
-    if (f.split('/').pop() === 'sample.json') continue;
-    let text;
-    try { text = readFileSync(join(root, f), 'utf8'); } catch { continue; }
-    let formatLike = /"format"\s*:\s*"ctgd-/.test(text);
-    try {
-      const x = JSON.parse(text);
-      if (x && typeof x === 'object' && typeof x.format === 'string' && x.format.startsWith('ctgd-')) formatLike = true;
-    } catch { /* not valid JSON: the text check above still applies */ }
-    if (formatLike) offenders.push(f);
-  }
-  assert.deepEqual(offenders, [], `Private Great Dark data must not be committed: ${offenders.join(', ')}`);
-});
-
-test('.gitignore keeps private data files out of the repo', () => {
-  const lines = readFileSync(join(root, '.gitignore'), 'utf8').split('\n').map(l => l.trim());
-  assert.ok(lines.includes('*.private.json'));
-  assert.ok(lines.includes('/private/'));
 });

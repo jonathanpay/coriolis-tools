@@ -1,0 +1,108 @@
+{
+ "format": "coriolis-sheets-presets/1",
+ "source": "Invented. Field names match a real presets file; every label and value here is made up.",
+ "npcs": [
+  {
+   "label": "Test Operative",
+   "values": {
+    "concept": "Test Operative",
+    "strength": 3,
+    "agility": 3,
+    "wits": 3,
+    "empathy": 3,
+    "reputation": 3,
+    "skills": "Invented skills for Test Operative"
+   }
+  },
+  {
+   "label": "Test Pilot",
+   "values": {
+    "concept": "Test Pilot",
+    "strength": 4,
+    "agility": 4,
+    "wits": 4,
+    "empathy": 4,
+    "reputation": 4,
+    "skills": "Invented skills for Test Pilot"
+   }
+  }
+ ],
+ "ships": [
+  {
+   "label": "Test Freighter",
+   "values": {
+    "classType": "Invented classType for Test Freighter",
+    "shipyard": "Invented shipyard for Test Freighter",
+    "energy": 6,
+    "hull": 6,
+    "manoeuvrability": 6,
+    "signature": 6,
+    "armour": 6,
+    "speed": 6,
+    "problem": "Invented problem for Test Freighter"
+   },
+   "tables": {
+    "modules": [
+     {
+      "name": "Invented module 1"
+     },
+     {
+      "name": "Invented module 2"
+     },
+     {
+      "name": "Invented module 3"
+     }
+    ],
+    "features": [
+     {
+      "name": "Invented module 1"
+     },
+     {
+      "name": "Invented module 2"
+     },
+     {
+      "name": "Invented module 3"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Test Cutter",
+   "values": {
+    "classType": "Invented classType for Test Cutter",
+    "shipyard": "Invented shipyard for Test Cutter",
+    "energy": 8,
+    "hull": 8,
+    "manoeuvrability": 8,
+    "signature": 8,
+    "armour": 8,
+    "speed": 8,
+    "problem": "Invented problem for Test Cutter"
+   },
+   "tables": {
+    "modules": [
+     {
+      "name": "Invented module 1"
+     },
+     {
+      "name": "Invented module 2"
+     },
+     {
+      "name": "Invented module 3"
+     }
+    ],
+    "features": [
+     {
+      "name": "Invented module 1"
+     },
+     {
+      "name": "Invented module 2"
+     },
+     {
+      "name": "Invented module 3"
+     }
+    ]
+   }
+  }
+ ]
+}

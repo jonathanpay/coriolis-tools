@@ -1,0 +1,908 @@
+{
+ "format": "coriolis-sheets-data/1",
+ "name": "Synthetic test pack",
+ "source": "Invented. The table ids and dice match a real pack's shape — under the Great Dark principle those belong on the page, not in the private file — but every row's wording here is made up and nothing comes from any book. Two rows per table, so range handling and overlap rejection are exercised.",
+ "tables": {
+  "complication.agents": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-agents",
+     "d": "Invented detail, low half of complication.agents."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-agents",
+     "d": "Invented detail, high half of complication.agents."
+    }
+   ]
+  },
+  "complication.entertainers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-entertainers",
+     "d": "Invented detail, low half of complication.entertainers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-entertainers",
+     "d": "Invented detail, high half of complication.entertainers."
+    }
+   ]
+  },
+  "complication.explorers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-explorers",
+     "d": "Invented detail, low half of complication.explorers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-explorers",
+     "d": "Invented detail, high half of complication.explorers."
+    }
+   ]
+  },
+  "complication.mercenaries": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-mercenaries",
+     "d": "Invented detail, low half of complication.mercenaries."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-mercenaries",
+     "d": "Invented detail, high half of complication.mercenaries."
+    }
+   ]
+  },
+  "complication.nomads": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-nomads",
+     "d": "Invented detail, low half of complication.nomads."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-nomads",
+     "d": "Invented detail, high half of complication.nomads."
+    }
+   ]
+  },
+  "complication.pilgrims": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-pilgrims",
+     "d": "Invented detail, low half of complication.pilgrims."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-pilgrims",
+     "d": "Invented detail, high half of complication.pilgrims."
+    }
+   ]
+  },
+  "complication.traders": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for complication-traders",
+     "d": "Invented detail, low half of complication.traders."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for complication-traders",
+     "d": "Invented detail, high half of complication.traders."
+    }
+   ]
+  },
+  "employer.agents": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-agents",
+     "d": "Invented detail, low half of employer.agents."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-agents",
+     "d": "Invented detail, high half of employer.agents."
+    }
+   ]
+  },
+  "employer.entertainers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-entertainers",
+     "d": "Invented detail, low half of employer.entertainers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-entertainers",
+     "d": "Invented detail, high half of employer.entertainers."
+    }
+   ]
+  },
+  "employer.explorers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-explorers",
+     "d": "Invented detail, low half of employer.explorers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-explorers",
+     "d": "Invented detail, high half of employer.explorers."
+    }
+   ]
+  },
+  "employer.mercenaries": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-mercenaries",
+     "d": "Invented detail, low half of employer.mercenaries."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-mercenaries",
+     "d": "Invented detail, high half of employer.mercenaries."
+    }
+   ]
+  },
+  "employer.nomads": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-nomads",
+     "d": "Invented detail, low half of employer.nomads."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-nomads",
+     "d": "Invented detail, high half of employer.nomads."
+    }
+   ]
+  },
+  "employer.pilgrims": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-pilgrims",
+     "d": "Invented detail, low half of employer.pilgrims."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-pilgrims",
+     "d": "Invented detail, high half of employer.pilgrims."
+    }
+   ]
+  },
+  "employer.traders": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for employer-traders",
+     "d": "Invented detail, low half of employer.traders."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for employer-traders",
+     "d": "Invented detail, high half of employer.traders."
+    }
+   ]
+  },
+  "location.agents": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-agents",
+     "d": "Invented detail, low half of location.agents."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-agents",
+     "d": "Invented detail, high half of location.agents."
+    }
+   ]
+  },
+  "location.entertainers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-entertainers",
+     "d": "Invented detail, low half of location.entertainers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-entertainers",
+     "d": "Invented detail, high half of location.entertainers."
+    }
+   ]
+  },
+  "location.explorers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-explorers",
+     "d": "Invented detail, low half of location.explorers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-explorers",
+     "d": "Invented detail, high half of location.explorers."
+    }
+   ]
+  },
+  "location.mercenaries": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-mercenaries",
+     "d": "Invented detail, low half of location.mercenaries."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-mercenaries",
+     "d": "Invented detail, high half of location.mercenaries."
+    }
+   ]
+  },
+  "location.nomads": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-nomads",
+     "d": "Invented detail, low half of location.nomads."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-nomads",
+     "d": "Invented detail, high half of location.nomads."
+    }
+   ]
+  },
+  "location.pilgrims": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-pilgrims",
+     "d": "Invented detail, low half of location.pilgrims."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-pilgrims",
+     "d": "Invented detail, high half of location.pilgrims."
+    }
+   ]
+  },
+  "location.traders": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for location-traders",
+     "d": "Invented detail, low half of location.traders."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for location-traders",
+     "d": "Invented detail, high half of location.traders."
+    }
+   ]
+  },
+  "mission.type": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for mission-type",
+     "d": "Within system | 0 | D6 | 0 | Routine"
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for mission-type",
+     "d": "Another system | 3 | 2D6 | 2 | Difficult"
+    }
+   ]
+  },
+  "reward.agents": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-agents",
+     "d": "Invented detail, low half of reward.agents."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-agents",
+     "d": "Invented detail, high half of reward.agents."
+    }
+   ]
+  },
+  "reward.entertainers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-entertainers",
+     "d": "Invented detail, low half of reward.entertainers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-entertainers",
+     "d": "Invented detail, high half of reward.entertainers."
+    }
+   ]
+  },
+  "reward.explorers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-explorers",
+     "d": "Invented detail, low half of reward.explorers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-explorers",
+     "d": "Invented detail, high half of reward.explorers."
+    }
+   ]
+  },
+  "reward.mercenaries": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-mercenaries",
+     "d": "Invented detail, low half of reward.mercenaries."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-mercenaries",
+     "d": "Invented detail, high half of reward.mercenaries."
+    }
+   ]
+  },
+  "reward.nomads": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-nomads",
+     "d": "Invented detail, low half of reward.nomads."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-nomads",
+     "d": "Invented detail, high half of reward.nomads."
+    }
+   ]
+  },
+  "reward.pilgrims": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-pilgrims",
+     "d": "Invented detail, low half of reward.pilgrims."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-pilgrims",
+     "d": "Invented detail, high half of reward.pilgrims."
+    }
+   ]
+  },
+  "reward.traders": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for reward-traders",
+     "d": "Invented detail, low half of reward.traders."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for reward-traders",
+     "d": "Invented detail, high half of reward.traders."
+    }
+   ]
+  },
+  "task.agents": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-agents",
+     "d": "Invented detail, low half of task.agents."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-agents",
+     "d": "Invented detail, high half of task.agents."
+    }
+   ]
+  },
+  "task.entertainers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-entertainers",
+     "d": "Invented detail, low half of task.entertainers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-entertainers",
+     "d": "Invented detail, high half of task.entertainers."
+    }
+   ]
+  },
+  "task.explorers": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-explorers",
+     "d": "Invented detail, low half of task.explorers."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-explorers",
+     "d": "Invented detail, high half of task.explorers."
+    }
+   ]
+  },
+  "task.mercenaries": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-mercenaries",
+     "d": "Invented detail, low half of task.mercenaries."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-mercenaries",
+     "d": "Invented detail, high half of task.mercenaries."
+    }
+   ]
+  },
+  "task.nomads": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-nomads",
+     "d": "Invented detail, low half of task.nomads."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-nomads",
+     "d": "Invented detail, high half of task.nomads."
+    }
+   ]
+  },
+  "task.pilgrims": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-pilgrims",
+     "d": "Invented detail, low half of task.pilgrims."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-pilgrims",
+     "d": "Invented detail, high half of task.pilgrims."
+    }
+   ]
+  },
+  "task.traders": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for task-traders",
+     "d": "Invented detail, low half of task.traders."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for task-traders",
+     "d": "Invented detail, high half of task.traders."
+    }
+   ]
+  },
+  "w.atmosphere": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-atmosphere",
+     "d": "Invented detail, low half of w.atmosphere."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-atmosphere",
+     "d": "Invented detail, high half of w.atmosphere."
+    }
+   ]
+  },
+  "w.beltChar": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-beltChar",
+     "d": "Invented detail, low half of w.beltChar."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-beltChar",
+     "d": "Invented detail, high half of w.beltChar."
+    }
+   ]
+  },
+  "w.beltComp": {
+   "dice": "D6",
+   "rows": [
+    {
+     "lo": 1,
+     "hi": 3,
+     "n": "Low result for w-beltComp",
+     "d": "Invented detail, low half of w.beltComp."
+    },
+    {
+     "lo": 4,
+     "hi": 6,
+     "n": "High result for w-beltComp",
+     "d": "Invented detail, high half of w.beltComp."
+    }
+   ]
+  },
+  "w.beltSize": {
+   "dice": "D6",
+   "rows": [
+    {
+     "lo": 1,
+     "hi": 3,
+     "n": "Low result for w-beltSize",
+     "d": "Invented detail, low half of w.beltSize."
+    },
+    {
+     "lo": 4,
+     "hi": 6,
+     "n": "High result for w-beltSize",
+     "d": "Invented detail, high half of w.beltSize."
+    }
+   ]
+  },
+  "w.faction": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-faction",
+     "d": "Invented detail, low half of w.faction."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-faction",
+     "d": "Invented detail, high half of w.faction."
+    }
+   ]
+  },
+  "w.factionCount": {
+   "dice": "D6",
+   "rows": [
+    {
+     "lo": 1,
+     "hi": 3,
+     "n": "Low result for w-factionCount",
+     "d": "Invented detail, low half of w.factionCount."
+    },
+    {
+     "lo": 4,
+     "hi": 6,
+     "n": "High result for w-factionCount",
+     "d": "Invented detail, high half of w.factionCount."
+    }
+   ]
+  },
+  "w.gasChar": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-gasChar",
+     "d": "Invented detail, low half of w.gasChar."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-gasChar",
+     "d": "Invented detail, high half of w.gasChar."
+    }
+   ]
+  },
+  "w.gasColour": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-gasColour",
+     "d": "Invented detail, low half of w.gasColour."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-gasColour",
+     "d": "Invented detail, high half of w.gasColour."
+    }
+   ]
+  },
+  "w.gasSize": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-gasSize",
+     "d": "Invented detail, low half of w.gasSize."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-gasSize",
+     "d": "Invented detail, high half of w.gasSize."
+    }
+   ]
+  },
+  "w.gasTemp": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-gasTemp",
+     "d": "Invented detail, low half of w.gasTemp."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-gasTemp",
+     "d": "Invented detail, high half of w.gasTemp."
+    }
+   ]
+  },
+  "w.geosphere": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-geosphere",
+     "d": "Invented detail, low half of w.geosphere."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-geosphere",
+     "d": "Invented detail, high half of w.geosphere."
+    }
+   ]
+  },
+  "w.hook": {
+   "dice": "D66",
+   "rows": [
+    {
+     "lo": 11,
+     "hi": 38,
+     "n": "Low result for w-hook",
+     "d": "Invented detail, low half of w.hook."
+    },
+    {
+     "lo": 39,
+     "hi": 66,
+     "n": "High result for w-hook",
+     "d": "Invented detail, high half of w.hook."
+    }
+   ]
+  },
+  "w.orbit": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-orbit",
+     "d": "Invented detail, low half of w.orbit."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-orbit",
+     "d": "Invented detail, high half of w.orbit."
+    }
+   ]
+  },
+  "w.population": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-population",
+     "d": "Invented detail, low half of w.population."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-population",
+     "d": "Invented detail, high half of w.population."
+    }
+   ]
+  },
+  "w.size": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-size",
+     "d": "Invented detail, low half of w.size."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-size",
+     "d": "Invented detail, high half of w.size."
+    }
+   ]
+  },
+  "w.spaceport": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-spaceport",
+     "d": "Invented detail, low half of w.spaceport."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-spaceport",
+     "d": "Invented detail, high half of w.spaceport."
+    }
+   ]
+  },
+  "w.temperature": {
+   "dice": "2D6",
+   "rows": [
+    {
+     "lo": 2,
+     "hi": 7,
+     "n": "Low result for w-temperature",
+     "d": "Invented detail, low half of w.temperature."
+    },
+    {
+     "lo": 8,
+     "hi": 12,
+     "n": "High result for w-temperature",
+     "d": "Invented detail, high half of w.temperature."
+    }
+   ]
+  }
+ }
+}

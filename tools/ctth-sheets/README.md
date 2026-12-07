@@ -74,34 +74,37 @@ A mission entity carries employer, destination, reward, complications and readin
 A system entity carries the star and its bodies. A ship entity carries speed, crew
 stations and modules, which the Mission Board uses to lay out a trip.
 
-Launch table files are still per tool: this page reads `coriolis-sheets-data/1` and
+Table files are still per tool: this page reads `coriolis-sheets-data/1` and
 `mission-board-data/1`, and importing a pack here does not change the Mission
 Board's copy. The campaign is the connection, not the table data.
 
-## Launch tables and visitor imports
+## Table data is yours, and no pack ships with the tool
 
-`data/launch-tables.json` is the public launch pack. It contains 50 keyed tables
-extracted from the user-supplied Atlas Compendium system and mission chapters
-(Tables 1–42, counting variant columns separately). Chapter prose and the uploaded
-PDFs are not copied into the repository. `data/presets.json` holds the 11 typical
-NPCs from Campaign Table 15.1 and 17 model stat blocks from Spaceships and Star
-Travel. Travel and general reference chapters were used as reference; this tool
-does not add a second travel simulator.
+**No table pack and no presets file are bundled.** The tables and the NPC and ship
+stat blocks are the books' contents, so they come from your own copy: you write a
+pack from your books, import it, and it stays in that browser on that device. It is
+never uploaded, and nothing is fetched from the network.
 
-To revise launch data, edit these JSON files on a branch, run the checks below,
-review the data changes and merge through the repository's usual process. The
-existing Pages workflow deploys pushes to **master**. Imported visitor files never
-change these public files or anyone else's browser. Every deployed static JSON
-file is publicly downloadable, so only put material intended for public release in
-these launch files.
+Until a pack is imported the sheets work normally — create, edit, print, back up,
+share to the campaign. Only generation is off, and the Generation panel says so.
 
-Visitor imports **replace** the active table pack locally; they do not silently
-merge with the launch pack. **Use launch tables** removes the local override and
-fetches the bundled pack again. An incomplete pack is allowed for preparation,
-but a generation operation requiring a missing table reports the table ID and
-leaves all sheet fields unchanged. The downloadable template is an abbreviated
-example, not a complete generator pack. Start from `data/launch-tables.json` for a
-complete editable pack.
+This changed in December 2026. `data/launch-tables.json` held 50 tables extracted
+from the Atlas Compendium system and mission chapters, and `data/presets.json` held
+11 NPCs from Campaign Table 15.1 with 17 model stat blocks from Spaceships and Star
+Travel; both were committed and served publicly. That was a judgement that those
+extracts were fit for public release. The judgement has been reversed: they are
+book contents, and The Great Dark tools already treated the equivalent material as
+private. Both files are now `ctth-sheets-tables.private.json` and
+`ctth-sheets-presets.private.json` in the private `coriolis-rpg` repository, under
+`Tools Data/`, and `tests/private-data.test.mjs` fails if a book-derived pack is
+ever committed here again.
+
+Imports **replace** the active pack; they do not silently merge. **Clear imported
+data** removes both the pack and the presets from this browser, leaving your sheets
+alone. An incomplete pack is fine for preparation: a generation that needs a
+missing table names the table ID and leaves every sheet field unchanged. The
+downloadable template is an abbreviated example showing the shape, not a complete
+generator pack.
 
 ### Table format
 
@@ -169,7 +172,8 @@ plus the selected concept's tables and any additional birr reward.
 ### Source extraction decisions to review
 
 The Word/Markdown exports contain merged rows and ambiguous range characters.
-The launch data makes these explicit interpretations:
+The private pack makes these explicit interpretations, and the gated tests in
+`tests/ctth-sheets.test.mjs` check the last two still hold:
 
 - Table 12's `<2` desert entry covers **2 and below**; otherwise 2 has no result.
 - Table 13's `<-2` uninhabited entry covers **2 and below**.
