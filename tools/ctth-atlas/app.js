@@ -306,7 +306,7 @@ function removeFromCampaign(id, withSystems) {
   if (withSystems) sysIds.forEach(sid => C.remove("system", sid));
   S.maps.filter(x => x.cid === id).forEach(x => { x.cid = ""; x.savedAt = ""; if (withSystems) x.systems.forEach(s => (s.cid = "")); });
   persistNow(); UI.confirm = null;
-  say("c-status", `Removed the map${withSystems ? ` and ${plural(sysIds.length, "system")}` : ""} from the campaign. The copy in this browser is untouched.`);
+  say("c-status", `Removed the map${withSystems ? ` and ${plural(sysIds.length, "system")}` : ""} from the campaign. The copy on this tabula is untouched.`);
   renderCampaign(); updateHead();
 }
 function deleteLocal(x) {

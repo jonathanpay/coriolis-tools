@@ -212,7 +212,7 @@ footer.notice a{color:inherit}
   <div>
     <div class="issued">Free League field office · Bulletin terminal</div>
     <h1>Mission Board</h1>
-    <p class="sub">An unofficial mission and travel generator for <i>Coriolis: The Third Horizon</i>. The system at the far end, and the world itself, live in <a href="/tools/ctth-system/">the System tool</a>.</p>
+    <p class="sub">Jobs posted for every kind of crew, and the algebra of getting there. An unofficial mission and travel generator for <i>Coriolis: The Third Horizon</i>. The system at the far end, and the world itself, are charted next door in <a href="/tools/ctth-system/">the System tool</a>.</p>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-board" type="button">Board</button>
@@ -221,7 +221,7 @@ footer.notice a{color:inherit}
     <button class="tab" role="tab" id="tab-data" type="button">Data</button>
   </nav>
 </header>
-<p class="nodata" id="nodata" hidden>No data file loaded, so the board shows rolls and table numbers rather than results. <button type="button" id="go-data">Import one on the Data tab.</button></p>
+<p class="nodata" id="nodata" hidden>No ledger filed, so the board posts rolls and table numbers rather than results. <button type="button" id="go-data">Import one on the Data tab.</button></p>
 
 <section class="view" id="view-board" role="tabpanel" aria-labelledby="tab-board">
   <aside class="side">
@@ -237,7 +237,7 @@ footer.notice a{color:inherit}
         <button class="btn primary" type="button" id="post">Refresh the board</button>
         <button class="btn quiet" type="button" id="post-one">Add one</button>
       </div>
-      <p class="note">Each line can be rerolled or picked by hand. Accepting a job moves it to the Log and sets up the trip on the Travel tab.</p>
+      <p class="note">Any line can be rerolled, or chosen by hand when the job came through a contact. Accepting a job files it in the Log and lays out the trip on the Travel tab.</p>
     </div>
     <div class="card">
       <h2>Icon deck</h2>
@@ -298,7 +298,7 @@ footer.notice a{color:inherit}
         <button class="btn" type="button" id="add-land">Planetside</button>
       </div>
       <div class="row"><button class="btn primary" type="button" id="roll-voyage">Roll the voyage</button><button class="btn quiet" type="button" id="clear-voyage">Clear</button></div>
-      <p class="note">Rolling fills every leg. Each result can be rerolled after.</p>
+      <p class="note">Rolling fills every leg at once. Any result can be rerolled afterwards, which is more than the Dark between the Stars usually allows.</p>
     </div>
   </aside>
   <div class="main">
@@ -312,7 +312,7 @@ footer.notice a{color:inherit}
   <aside class="side">
     <div class="card stack">
       <h2>The log</h2>
-      <p class="small">Jobs you accept and voyages you save. Copy any entry as Markdown for your notes. Worlds saved in the <a href="/tools/ctth-system/">System tool</a> are logged there.</p>
+      <p class="small">The office’s record of jobs taken and voyages flown. Copy any entry as Markdown for your own notes. Worlds charted in the <a href="/tools/ctth-system/">System tool</a> are logged at the chart office.</p>
       <label class="field"><span>Show</span><select id="log-filter"><option value="">Everything</option><option value="job">Jobs</option><option value="voyage">Voyages</option></select></label>
     </div>
   </aside>
@@ -324,7 +324,7 @@ footer.notice a{color:inherit}
 </section>
 
 <footer class="notice">
-  <p>An unofficial fan tool. It is not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan AB). <i>Coriolis: The Third Horizon</i> and its names are theirs. No rules text, table entries, art or setting text from the books is included: the page carries dice, table numbers and place names, and anything more comes from a data file you make and keep yourself. What you save stays in this browser.</p>
+  <p>An unofficial fan tool. It is not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan AB). <i>Coriolis: The Third Horizon</i> and its names are theirs. No rules text, table entries, art or setting text from the books is included: the page carries dice, table numbers and place names, and anything more comes from a data file you make and keep yourself. What you save stays in this browser. In the field office’s terms, your browser is your tabula, its storage the phylactery, and your data file a ledger: <a href="/tools/ctth-data/">the Records desk</a> explains.</p>
 </footer>
 <script src="/tools/ctth-horizon.js"></script>
 <script src="/tools/ctth-campaign.js"></script>
@@ -644,7 +644,7 @@ function rewardNote(x) { const row = lookup(x.id, x.r); if (!row) return null; c
 function renderBoard() {
   renderBoardMap();
   const b = $("#board"); b.replaceChildren();
-  if (!S.board.length) { b.append(h("div", { class:"card" }, h("h2", { text:"The board is empty" }), h("p", { class:"small", text:"Pick the crew's concept and where they are, then refresh the board. Each job rolls a mission type (Table 18) for difficulty, travel and pay, then an employer, the work, a place, complications and rewards from the concept's own tables." }))); return; }
+  if (!S.board.length) { b.append(h("div", { class:"card" }, h("h2", { text:"The board is empty" }), h("p", { class:"small", text:"Choose the crew’s concept and the system they’re in, then refresh the board. Each job runs the algebra of a mission type (Table 18) for difficulty, travel and pay, then draws an employer, the work, a place, complications and rewards from the concept’s own tables." }))); return; }
   S.board.forEach((m, i) => b.append(renderMission(m, i)));
 }
 function missionMd(m) {
@@ -963,7 +963,7 @@ function renderTravel() {
   const cr = $("#v-crewrolls"); cr.replaceChildren(h("h2", { text:"Crew on the trip" }));
   const dev = DATA && DATA.development;
   cr.append(h("h3", { text:"Development" }), dev ? h("ul", { class:"small", style:"margin:0;padding-left:1.2em" }, dev.map(d => h("li", {}, h("b", { text:d[0] }), d[1] ? ` — ${d[1]}` : ""))) :
-    h("p", { class:"small muted", text:"Each PC with time and space to themselves picks one development action. Your data file can list them here." }));
+    h("p", { class:"small muted", text:"Each PC with time and space to themselves picks one development action. Your ledger can list them here." }));
   cr.append(h("h3", { text:"Misfortunes" }));
   if (!v.crewRolls || !v.crewRolls.length) cr.append(h("p", { class:"small muted", text:"Rolled with the voyage: Table 44 picks the position, then a d6 picks one of that position's misfortunes." }));
   else cr.append(h("ul", { class:"events" }, v.crewRolls.map((m, k) => h("li", {}, h("span", { class:"tag", text:POSITIONS[m.pos - 1] }),
@@ -1153,7 +1153,7 @@ function systemChart(sy, opt = {}) {
     wrap.prepend(h("div", { class:"holocap", text:`System chart · ${sy.n}${info ? ` · ${info[0]} · ${SPACE_NAME[info[2]]}${info[3] ? " · major spaceport" : ""}` : ""}` }));
     wrap.append(chartKey(sy, rows.map(i => starKind(sy.id, i))));
     wrap.append(h("div", { class:"holokey" }, counts ? h("span", { text:`On the Horizon map: ${counts}.` }) : null,
-      sketch ? h("span", { text:"Not charted in the books: the bodies are sketched from the count, with no positions. Name and place them as you need, or roll one in the System tool." }) : h("span", { text:"Distances in AD from each star, spaced by square root." }),
+      sketch ? h("span", { text:"No survey chart on file: the bodies are sketched from the count, with no positions. Name and place them as you need, or roll one in the System tool." }) : h("span", { text:"Distances in AD from each star, spaced by square root." }),
       sy.chartNote ? h("span", { text:sy.chartNote }) : null,
       sy.unnamedStation ? h("span", { text:`${sy.n}'s portal station isn't named in print: give it a name with "portalStation" in your data file, or as a station at 0.5 AD in your systems list.` }) : null,
       sy.known && sy.known.length ? h("span", { text:`Known for: ${sy.known.join("; ")}.` }) : null,
@@ -1180,7 +1180,7 @@ function renderLog() {
   const box = $("#log"); box.replaceChildren();
   const f = $("#log-filter").value;
   const items = S.log.filter(x => LOG_KINDS.has(x.kind) && (!f || x.kind === f));
-  if (!items.length) { box.append(h("div", { class:"card" }, h("h2", { text:"Nothing logged yet" }), h("p", { class:"small", text:"Accept a job on the Board, or save a voyage, and it lands here. Worlds are logged in the System tool." }))); return; }
+  if (!items.length) { box.append(h("div", { class:"card" }, h("h2", { text:"Nothing logged yet" }), h("p", { class:"small", text:"Accept a job on the Board, or save a voyage, and it’s filed here. Worlds are logged at the chart office, in the System tool." }))); return; }
   items.forEach(x => {
     const conf = h("div", { class:"confirm" });
     const status = h("select", { "aria-label":"Status", style:"width:auto", onchange:e => { x.status = e.target.value; saveLog(); } },
@@ -1205,7 +1205,7 @@ function readFile(fn) { const i = document.createElement("input"); i.type = "fil
 function renderData() {
   const M = $("#data-main"), Sd = $("#data-side"); M.replaceChildren(); Sd.replaceChildren();
   const st = h("p", { class:"status", role:"status" });
-  const book = h("div", { class:"card" }, h("h2", { text:"Your book data" }));
+  const book = h("div", { class:"card" }, h("h2", { text:"Your ledger" }));
   if (DATA) {
     const ids = Object.keys(T); const missing = Object.keys(META).filter(k => !T[k]);
     book.append(...keep([h("p", { class:"small" }, h("b", { text:DATA.name || "Data file" }), DATA.created ? ` · ${DATA.created}` : ""),
@@ -1213,14 +1213,14 @@ function renderData() {
       missing.length ? h("p", { class:"note", text:`Not in the file: ${missing.map(tableName).join("; ")}.` }) : null]));
     const conf = h("div", { class:"confirm" });
     book.append(h("div", { class:"row", style:"margin-top:8px" }, h("button", { class:"btn", type:"button", text:"Replace with another file", onclick:() => importData(st) }),
-      h("button", { class:"btn quiet", type:"button", text:"Remove data file", onclick:() => conf.replaceChildren(h("span", { class:"small", text:"Remove the data file from this browser? Your log stays." }),
+      h("button", { class:"btn quiet", type:"button", text:"Remove data file", onclick:() => conf.replaceChildren(h("span", { class:"small", text:"Remove the ledger from this tabula? Your log stays." }),
         h("button", { class:"btn", type:"button", text:"Remove", onclick:() => { store.del("mb-data"); location.reload(); } }), h("button", { class:"btn quiet", type:"button", text:"Keep", onclick:() => conf.replaceChildren() })) })), conf);
   } else {
-    book.append(h("p", { class:"small", text:"The page works without one: it rolls every die, applies the mission type, travel times, encounter rates and jump modifiers, and tells you which table and result to read. A data file adds the table text from your own books, so the board shows employers, missions and complications by name. It stays in this browser and is never uploaded, and the System tool reads the same file." }),
+    book.append(h("p", { class:"small", text:"The board works without one. It knows the algebra: it rolls every die, applies the mission type, travel times, encounter rates and jump modifiers, and tells you which table and result to read. A ledger adds the entries from your own books, so the board names its employers, missions and complications. It stays sealed in this tabula’s phylactery and is never transmitted, and the System tool reads the same ledger." }),
       h("div", { class:"row", style:"margin-top:8px" }, h("button", { class:"btn primary", type:"button", text:"Import a data file", onclick:() => importData(st) })));
   }
   book.append(st); M.append(book);
-  const bk = h("div", { class:"card" }, h("h2", { text:"Backup" }), h("p", { class:"small", text:"The board, the voyage, the deck and the log are saved in this browser only. Export a backup to keep them or move them to another device. The System tool keeps its own backup of the worlds, the systems and the world log." }),
+  const bk = h("div", { class:"card" }, h("h2", { text:"Backup" }), h("p", { class:"small", text:"The board, the voyage, the deck and the log live in this tabula’s phylactery and nowhere else. Export a backup as your emerald disc, to keep them safe or carry them to another device. The System tool keeps its own backup of the worlds, the systems and the world log." }),
     h("div", { class:"row", style:"margin-top:8px" },
       h("button", { class:"btn", type:"button", text:"Export a backup", onclick:() => download(`mission-board-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ format:"mission-board-backup/2", saved:new Date().toISOString(), board:S.board, voyage:S.voyage, log:S.log.filter(e => LOG_KINDS.has(e.kind)), deck:S.deck }, null, 1)) }),
       h("button", { class:"btn quiet", type:"button", text:"Restore a backup", onclick:() => readFile(text => { try { const x = JSON.parse(text); if (x.format !== "mission-board-backup/2" && x.format !== "mission-board-backup/1") throw 0;
@@ -1230,8 +1230,8 @@ function renderData() {
         ["board","voyage","deck"].forEach(k => { if (x[k]) store.set("mb-" + k, x[k]); }); location.reload(); } catch { st.textContent = "That file isn't a backup from this page."; } }) })),
     h("p", { class:"note", text:"Restoring adds the backup's log entries to yours and replaces the board, the voyage and the deck. The worlds and the system list are left alone. A backup from the older single-page tool still restores its jobs and its trip, but not its worlds." }));
   M.append(bk);
-  Sd.append(h("div", { class:"card" }, h("h2", { text:"The data file" }), h("p", { class:"small", text:`A JSON file with format "${FORMAT}". Every part is optional. The README beside this page describes each field: the mission tables for each concept, travel encounters, misfortunes, failed jumps and Icon card titles. The world tables it carries are read in the System tool.` }),
-    h("p", { class:"small" }, h("a", { href:"../ctth-data/", text:"Get the template and a how-to" }), " · ", h("a", { href:"https://github.com/jonathanpay/jonathanpay.github.io/tree/master/tools/ctth-mission", text:"Read the README on GitHub" }))));
+  Sd.append(h("div", { class:"card" }, h("h2", { text:"How a ledger is ruled" }), h("p", { class:"small", text:`A JSON file with format "${FORMAT}". Every part is optional. The README beside this page describes each field: the mission tables for each concept, travel encounters, misfortunes, failed jumps and Icon card titles. The world tables it carries are read in the System tool.` }),
+    h("p", { class:"small" }, h("a", { href:"../ctth-data/", text:"Draw a blank ledger at the Records desk" }), " · ", h("a", { href:"https://github.com/jonathanpay/jonathanpay.github.io/tree/master/tools/ctth-mission", text:"Read the README on GitHub" }))));
 }
 function importData(st) { readFile(text => { try { const x = JSON.parse(text); if (x.format !== FORMAT) throw 0; if (!store.set("mb-data", x)) throw 0; location.reload(); } catch { st.textContent = "That file isn't a data file for this page, or this browser couldn't store it."; } }); }
 
