@@ -21,6 +21,11 @@ export function validateData(x){
   if(!['D6','2D6','D66'].includes(dice))throw Error(`Unsupported dice in ${id}.`);
   const rows=t.rows.map(r=>{if(!r||!Number.isInteger(r.lo)||!Number.isInteger(r.hi)||r.lo>r.hi||typeof r.n!=='string'||r.n.length>20000||(r.d!=null&&typeof r.d!=='string'))throw Error(`Invalid row in ${id}.`);return {lo:r.lo,hi:r.hi,n:r.n,d:r.d||'',...(r.count!=null?{count:r.count}:{})};}).sort((a,b)=>a.lo-b.lo);
   for(let i=1;i<rows.length;i++)if(rows[i].lo<=rows[i-1].hi)throw Error(`Overlapping rows in ${id}.`);
+  /* The template people fill in from their own books arrives with every result
+   * blank, so a table nobody has typed up yet counts as not supplied rather than
+   * as a table of empty strings. A row's count is machinery and is already in the
+   * blank template, so only a name is evidence the table has been filled in. */
+  if(!rows.some(r=>r.n.trim()))continue;
   tables[id]={dice,rows};
  }
  return {format:FORMAT,name:typeof x.name==='string'?x.name:'Imported tables',tables};

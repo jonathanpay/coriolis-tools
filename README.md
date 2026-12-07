@@ -17,6 +17,7 @@ Extracted from `jonathanpay/jonathanpay.github.io` in December 2026 with the his
 | `tools/ctth-atlas/` | Atlas. Builds a map from a blank page: star systems, portals, unstable portals, dangerous areas, and each system's worlds. |
 | `tools/ctth-sheets/` | Coriolis Sheets. Editable character, spaceship, system, mission and NPC sheets, generated from tables and printable. |
 | `tools/ctth-readings/` | Icon Readings. Reads the Icon deck as a spread — an NPC, the twist in a job, or the shape of a story. |
+| `tools/ctth-data/` | Not a tool: the page explaining the data file these three read, with an empty template to fill in from your own books. |
 
 ### Coriolis: The Great Dark
 
@@ -42,7 +43,9 @@ Several tools read tables transcribed from the printed rulebooks. **That data is
 | `tools/ctgd-sheets/` | `ctgd-sheets-tables.private.json` |
 | `tools/ctth-sheets/` | `ctth-sheets-tables.private.json`, `ctth-sheets-presets.private.json` |
 
-A tool with no pack still works for editing, printing, backup and campaign sharing; only generation is off, and it says so.
+A tool with no pack still works for editing, printing, backup and campaign sharing; only generation is off, and it says so. A table left blank in a part-filled pack counts as not supplied, so a pack can be typed up one table at a time.
+
+`tools/ctth-data/` hands out an empty template for the Third Horizon tools — table ids, dice and roll ranges, no words — and explains how to fill it in. It is committed here and public on purpose: it carries no book text, and the guard checks that row by row rather than trusting its name.
 
 `tests/private-data.test.mjs` is the guard. It fails if a tracked file declares any book-derived format, if a tracked file is named `*.private.*`, or if `.gitignore` loses its `*.private.json` or `/private/` rule. When a tool gains a data file, add its format to `BOOK_FORMATS` there.
 
@@ -54,7 +57,7 @@ It was narrower until December 2026 — it only knew `ctgd-*` formats — which 
 
     node --test "tests/*.test.mjs"
 
-129 of them, Node 22 or later, no dependencies. They cover the pure logic: campaign stores, delve generation and runtime, map geometry, and the sheet models.
+132 of them, Node 22 or later, no dependencies. They cover the pure logic: campaign stores, delve generation and runtime, map geometry, and the sheet models.
 
 Five check a real table pack against the printed books, so they are skipped unless the private data is to hand. To run them, point `CORIOLIS_DATA` at the directory holding it:
 

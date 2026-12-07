@@ -82,6 +82,40 @@ test('invalid imports reject overlaps and unsafe keys before use',()=>{
  assert.throws(()=>validateArchive({format:'coriolis-sheets-backup/1',sheets:[{type:'constructor'}]}),/invalid sheet/);
 });
 
+test('the fill-in template is a skeleton, not a table pack',()=>{
+ const template=JSON.parse(readFileSync(new URL('../tools/ctth-data/ctth-data-template.json',import.meta.url)));
+ // It has to declare a format the tools accept, or nobody could import it.
+ assert.equal(template.format,'mission-board-data/1');
+ assert.equal(Object.keys(template.tables).length,50);
+
+ // Nothing has been typed in yet, so validateData keeps only mission.type: an
+ // unfilled table is "not supplied", not a table of empty results. mission.type
+ // survives because it is the generator's own arithmetic, shipped filled in —
+ // and it has to survive, or no mission could ever be generated.
+ assert.deepEqual(Object.keys(validateData(template).tables),['mission.type']);
+
+ // It keeps its five machinery fields, and nothing else in the file has words.
+ for(const row of template.tables['mission.type'].rows)assert.equal(row.d.split('|').length,5);
+ for(const [id,t] of Object.entries(template.tables)){
+  if(id==='mission.type')continue;
+  assert.ok(t.rows.every(r=>r.n===''&&(r.d==null||r.d==='')),`${id} should be blank in the template`);
+ }
+
+ // w.factionCount keeps its counts, which are machinery, and is still unsupplied.
+ assert.ok(template.tables['w.factionCount'].rows.every(r=>r.count!=null&&r.n===''));
+});
+
+test('filling in one table of the template supplies that table and no other',()=>{
+ const template=JSON.parse(readFileSync(new URL('../tools/ctth-data/ctth-data-template.json',import.meta.url)));
+ const filled=structuredClone(template);
+ filled.tables['w.hook'].rows.forEach((r,i)=>{r.n=`Invented hook ${i+1}`;});
+ const data=validateData(filled);
+ assert.deepEqual(Object.keys(data.tables).sort(),['mission.type','w.hook']);
+ assert.equal(data.tables['w.hook'].rows.length,template.tables['w.hook'].rows.length);
+ // And the generator says which table is missing rather than rolling a blank.
+ assert.throws(()=>generator(data).world('Planet'),/Missing table: w\./);
+});
+
 test('a presets file is accepted by shape, not by its contents',()=>{
  assert.equal(samplePresets.format,'coriolis-sheets-presets/1');
  for(const p of [...samplePresets.npcs,...samplePresets.ships]){assert.ok(p.label);assert.ok(p.values);}

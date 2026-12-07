@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table data · Coriolis: The Third Horizon tools</title>
+<meta name="description" content="How to fill in a JSON template with the tables from your own Coriolis: The Third Horizon books, and load it into the Mission Board, System and Coriolis Sheets tools.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+/* The same field-office palette as the tools this page is about. */
+:root{
+  --ground:#ece5d6; --sheet:#f6f1e6; --line:#23305c; --line-soft:rgba(35,48,92,.26); --line-faint:rgba(35,48,92,.1);
+  --ink:#1d2340; --muted:#5f6380; --accent:#b4482a; --accent-soft:rgba(180,72,42,.12); --teal:#1f6f6b;
+  --font-display:"Chakra Petch","Eurostile","Bank Gothic",system-ui,sans-serif;
+  --font-body:"Source Serif 4","Iowan Old Style",Georgia,serif;
+  --font-data:"Barlow Semi Condensed","DIN Alternate","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --ground:#10122a; --sheet:#171a36; --line:#d6a95a; --line-soft:rgba(214,169,90,.32); --line-faint:rgba(214,169,90,.11);
+  --ink:#ece2cb; --muted:#a39d8e; --accent:#e9a05a; --accent-soft:rgba(233,160,90,.14); --teal:#6fc2b8; color-scheme:dark } }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.6}
+main{max-width:44rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-family:var(--font-display);font-size:1.9rem;line-height:1.15;margin:0 0 .25rem;letter-spacing:.01em}
+h1 .slash{color:var(--accent)}
+.dek{font-size:1.1rem;color:var(--muted);margin:0 0 2rem}
+h2{font-family:var(--font-display);font-size:1.25rem;margin:2.5rem 0 .75rem;padding-bottom:.3rem;border-bottom:1px solid var(--line-soft)}
+h3{font-family:var(--font-display);font-size:1rem;margin:1.75rem 0 .5rem}
+a{color:var(--accent)}
+code{font-family:var(--font-data);font-size:.95em;background:var(--accent-soft);padding:.1em .3em;border-radius:3px}
+pre{background:var(--sheet);border:1px solid var(--line-faint);border-radius:4px;padding:.9rem 1rem;overflow-x:auto}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.5}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line-faint);vertical-align:top}
+th{font-family:var(--font-data);text-transform:uppercase;letter-spacing:.04em;font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--line-soft)}
+td code{white-space:nowrap}
+.btn{display:inline-block;font-family:var(--font-data);text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;
+  background:var(--line);color:var(--ground);text-decoration:none;padding:.6rem 1.1rem;border-radius:3px;margin:.5rem 0}
+.note{background:var(--sheet);border-left:3px solid var(--teal);padding:.8rem 1rem;margin:1.25rem 0;font-size:.95rem}
+.back{font-family:var(--font-data);text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:var(--muted);text-decoration:none;display:inline-block;margin-bottom:1.5rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line-soft);font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<a class="back" href="../">&larr; All tools</a>
+
+<h1>Table data<span class="slash"> /</span></h1>
+<p class="dek">The tools roll the dice and chain the modifiers. The words on the tables come from you.</p>
+
+<p>The Mission Board, System and Coriolis Sheets carry the dice, the roll ranges, the table ids and the arithmetic. They carry none of the books' table entries, because those belong to Free League. So that a roll can say <em>Judicator</em> rather than <em>read Table 19, result 31</em>, you give each tool a data file with the entries typed from <strong>your own copy</strong> of the books.</p>
+
+<p>This page explains that file and gives you an empty one to fill in.</p>
+
+<p><a class="btn" href="ctth-data-template.json" download>Download the template (JSON)</a></p>
+
+<div class="note">
+<strong>Nothing you load leaves your browser.</strong> There is no upload and no account. The file is held in that browser's storage, on that device, and no one else can see it — not even the tools' author.
+</div>
+
+<h2>Why the tools ship empty</h2>
+
+<p>Earlier versions of Coriolis Sheets did bundle a table pack, built from the Atlas Compendium, and served it publicly. That was the wrong call: a roll range is structure, but a table's entries are the book's own words, and 455 of them together amount to the book's tables. They were taken out in December 2026, and the tools now start empty. A test in this repository fails if a pack ever lands here again.</p>
+
+<p>The practical effect: a fresh visit to Coriolis Sheets lets you make, edit, print and share sheets, but generation is off until you import something. That is the trade, and it is the honest one.</p>
+
+<h2>What's in the template</h2>
+
+<p>Fifty tables, each with its dice and roll ranges already set out, and every result blank. You type in the results.</p>
+
+<pre><code>"w.size": {
+  "dice": "2D6",
+  "rows": [
+    { "lo": 2, "hi": 2, "n": "", "d": "" },
+    { "lo": 3, "hi": 3, "n": "", "d": "" }
+  ]
+}</code></pre>
+
+<table>
+<thead><tr><th>Field</th><th>What to do with it</th></tr></thead>
+<tbody>
+<tr><td><code>n</code></td><td>The result as your table names it — the line that shows when you roll. This is the bit to fill in.</td></tr>
+<tr><td><code>d</code></td><td>Optional. A longer note shown under the result. Leave it empty if you don't want one.</td></tr>
+<tr><td><code>lo</code>, <code>hi</code></td><td>The roll range. Leave these alone unless your printing differs.</td></tr>
+<tr><td><code>count</code></td><td>Only in <code>w.factionCount</code>. A number, or dice such as <code>"D6"</code>. Leave it; fill in <code>n</code>.</td></tr>
+</tbody>
+</table>
+
+<p>A roll landing outside a table reads as its first or last row, so modified rolls need no extra rows.</p>
+
+<h3>The one table that arrives filled in</h3>
+
+<p><code>mission.type</code> comes with its <code>d</code> field written, like this:</p>
+
+<pre><code>{ "lo": 56, "hi": 61, "n": "Difficult",
+  "d": "Within system | 2 | 4D6 | 1 | Difficult" }</code></pre>
+
+<p>Those five fields are the mission generator's own arithmetic — destination, how many complications, the dice for the base reward, how many extra rewards, and the difficulty — and the generator refuses to run without them. They are machinery, not prose, so they sit on the page's side of the line. Leave that table as it is.</p>
+
+<p class="note">An earlier draft of this template also arrived with <code>w.spaceport</code> filled in, on the grounds that it held modifiers. Six of those values were the book's own result names. They are blanked now, and the test that checks this template is empty would catch it today.</p>
+
+<h2>Filling it in</h2>
+
+<ol>
+<li>Open the template in a plain text editor. Word processors substitute curly quotes, which break JSON.</li>
+<li>Find a table by its id — <code>employer.agents</code>, <code>w.atmosphere</code> — and type each result between the quotes after <code>"n":</code>.</li>
+<li>Keep the quotes, commas and braces. A quotation mark inside a result is written <code>\"</code>.</li>
+<li>Save it. The tool will tell you if it can't read the file.</li>
+</ol>
+
+<p><strong>One table at a time is fine.</strong> A table whose results are all blank counts as not supplied, and the tool falls back to naming the table and result for you to read. But once a table has <em>any</em> entry, every row in it is used as written — so finish a table or leave it alone, or half of its rolls come back empty.</p>
+
+<h2>The tables</h2>
+
+<table>
+<thead><tr><th>Id</th><th>What it is</th><th>Dice</th></tr></thead>
+<tbody>
+<tr><td><code>employer.&lt;concept&gt;</code></td><td>Who is offering the job</td><td>D66</td></tr>
+<tr><td><code>task.&lt;concept&gt;</code></td><td>What the job is. For traders, the goods</td><td>D66</td></tr>
+<tr><td><code>location.&lt;concept&gt;</code></td><td>Where it happens. For traders, the destination</td><td>D66</td></tr>
+<tr><td><code>complication.&lt;concept&gt;</code></td><td>What goes wrong</td><td>D66</td></tr>
+<tr><td><code>reward.&lt;concept&gt;</code></td><td>What it pays besides birr</td><td>D66</td></tr>
+<tr><td><code>w.size</code>, <code>w.atmosphere</code>, <code>w.temperature</code>, <code>w.geosphere</code>, <code>w.population</code>, <code>w.spaceport</code>, <code>w.orbit</code></td><td>Planets</td><td>2D6</td></tr>
+<tr><td><code>w.gasSize</code>, <code>w.gasColour</code>, <code>w.gasTemp</code>, <code>w.gasChar</code></td><td>Gas giants</td><td>2D6</td></tr>
+<tr><td><code>w.beltSize</code>, <code>w.beltComp</code>, <code>w.beltChar</code></td><td>Asteroid belts</td><td>D6, D6, 2D6</td></tr>
+<tr><td><code>w.hook</code></td><td>A reason to go there</td><td>D66</td></tr>
+<tr><td><code>w.factionCount</code>, <code>w.faction</code></td><td>Factions on a world</td><td>D6, 2D6</td></tr>
+<tr><td><code>mission.type</code></td><td>Mission difficulty and numbers — <em>already filled in</em></td><td>D66</td></tr>
+</tbody>
+</table>
+
+<p>The seven group concepts are <code>agents</code>, <code>mercenaries</code>, <code>explorers</code>, <code>pilgrims</code>, <code>entertainers</code>, <code>nomads</code> and <code>traders</code>. Pilgrims, entertainers and nomads have no <code>location</code> table of their own and borrow the agents' one.</p>
+
+<h2>Loading it</h2>
+
+<table>
+<thead><tr><th>Tool</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><a href="../ctth-mission/">Mission Board</a></td><td>Data tab → <strong>Import a data file</strong></td></tr>
+<tr><td><a href="../ctth-system/">System</a></td><td>Data tab → <strong>Import a data file</strong></td></tr>
+<tr><td><a href="../ctth-sheets/">Coriolis Sheets</a></td><td>Generation tables → <strong>Manage table data</strong> → <strong>Import tables or presets</strong></td></tr>
+</tbody>
+</table>
+
+<p>The template uses the Mission Board's format, which all three read. The Mission Board and System share one stored copy; Coriolis Sheets keeps its own, so import it there as well if you want generation on the sheets. An import replaces whatever was there before, so keep your filled-in JSON as the master copy.</p>
+
+<h3>NPC and ship presets</h3>
+
+<p>Coriolis Sheets also takes a presets file — NPC archetypes and ship models — in format <code>coriolis-sheets-presets/1</code>. The same Import button accepts it, told apart by its format. There's no template for it here yet; the shape is a <code>label</code> and a <code>values</code> object per entry, with ship entries also carrying <code>tables.modules</code>.</p>
+
+<h2>Where it's kept</h2>
+
+<p>Each tool stores the file in <code>localStorage</code>, so it survives visits and restarts. It's gone if you clear site data, use a private window, or move to another browser or device. Keep the JSON file as your master copy and re-import when you need to. In Coriolis Sheets, <strong>Clear imported data</strong> removes the tables and presets from that browser and leaves your sheets untouched.</p>
+
+<footer>
+<p>These are unofficial fan tools, not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan AB). <em>Coriolis: The Third Horizon</em> and its names are theirs. Type in the tables from a copy you own, for your own table. Please don't publish a filled-in file or pass one around — that's the thing this whole arrangement exists to avoid.</p>
+</footer>
+
+</main>
+</body>
+</html>
