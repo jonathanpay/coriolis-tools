@@ -978,7 +978,7 @@ function renderData() {
     h("p",{class:"note",text:"Restoring merges the backup into what's here. Voyages with the same name in both are replaced by the backup's copy."}));
   const fmt = h("div",{class:"card"}); S_.append(fmt);
   fmt.append(h("h2",{text:"The data file"}), h("p",{class:"small",text:"A JSON file with format \"voyage-chart-table-data/1\". Every part is optional. The README beside this page describes each field: hazard and duty tables, event tables, system charts, ship stats, place notes, extra streams and example voyages."}),
-    h("p",{class:"small"}, h("a",{href:"https://github.com/jonathanpay/jonathanpay.github.io/tree/master/tools/ctgd-voyage",text:"Read the README on GitHub"})));
+    h("p",{class:"small"}, h("a",{href:"https://github.com/jonathanpay/coriolis-tools/tree/main/tools/ctgd-voyage",text:"Read the README on GitHub"})));
 }
 function importData() { readFile(".json,application/json", text => { try { const x = JSON.parse(text); if (x.format !== "voyage-chart-table-data/1") throw 0;
   localStorage.setItem("gd-data", text);
