@@ -345,7 +345,8 @@ const META = {
   "w.hook":{num:15,title:"Hooks",dice:"D66"}, "w.factionCount":{num:16,title:"Number of factions",dice:"D6"}, "w.faction":{num:17,title:"Factions",dice:"2D6"}
 };
 
-const tableName = id => META[id] ? `Table ${META[id].num}: ${META[id].title}` : id;
+const tableBook = n => typeof n === "string" ? "core rules, Spaceships and Star Travel" : n <= 17 ? "Atlas Compendium, The System Generator" : n <= 43 ? "Atlas Compendium, Mission Generators" : "Atlas Compendium, Travel";
+const tableName = id => META[id] ? `Table ${META[id].num}: ${META[id].title} (${tableBook(META[id].num)})` : id;
 function lookup(id, r) {
   const rows = (T[id] && T[id].rows) || [];
   if (!rows.length) return null;

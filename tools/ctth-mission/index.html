@@ -401,7 +401,8 @@ const META = {
   "w.geosphere":{num:12,title:"Geosphere",dice:"2D6"}, "w.population":{num:13,title:"Population",dice:"2D6"}, "w.spaceport":{num:14,title:"Spaceport",dice:"2D6"},
   "w.hook":{num:15,title:"Hooks",dice:"D66"}, "w.factionCount":{num:16,title:"Number of factions",dice:"D6"}, "w.faction":{num:17,title:"Factions",dice:"2D6"}
 };
-const tableName = id => META[id] ? `Table ${META[id].num}: ${META[id].title}` : id;
+const tableBook = n => typeof n === "string" ? "core rules, Spaceships and Star Travel" : n <= 17 ? "Atlas Compendium, The System Generator" : n <= 43 ? "Atlas Compendium, Mission Generators" : "Atlas Compendium, Travel";
+const tableName = id => META[id] ? `Table ${META[id].num}: ${META[id].title} (${tableBook(META[id].num)})` : id;
 function lookup(id, r) {
   const rows = (T[id] && T[id].rows) || [];
   if (!rows.length) return null;
@@ -613,7 +614,7 @@ function renderMission(m, i) {
       h("div", {}, h("b", { text:String(m.type.comp) }), h("span", { text:"Complications" })),
       h("div", {}, h("b", { text:String(m.type.extra) }), h("span", { text:"Extra rewards" }))),
     h("div", { class:"line" }, h("span", { class:"tag", text:"Type" }),
-      h("div", { class:"val" }, h("b", { text:`${m.type.diff}, ${DEST[m.type.dest].toLowerCase()}` }), h("span", { class:"roll", text:`T18 · ${m.typeRoll}` })),
+      h("div", { class:"val" }, h("b", { text:`${m.type.diff}, ${DEST[m.type.dest].toLowerCase()}` }), h("span", { class:"roll", text:`Table 18 · ${m.typeRoll}` })),
       h("div", { class:"ctl" }, typeSel, h("button", { class:"mini", type:"button", text:"Reroll", onclick:() => updateMission(m.id, mm => { mm.typeRoll = roll("D66").total; applyType(mm); }) }))),
     L(c.emp, "employer." + c.id, "employer", m.lines.employer, v => updateMission(m.id, mm => { mm.lines.employer.r = v; }), () => updateMission(m.id, mm => { mm.lines.employer = rollOn("employer." + c.id); })),
     L(c.task, "task." + c.id, "task", m.lines.task, v => updateMission(m.id, mm => { mm.lines.task.r = v; }), () => updateMission(m.id, mm => { mm.lines.task = rollOn("task." + c.id); })),
@@ -644,13 +645,13 @@ function rewardNote(x) { const row = lookup(x.id, x.r); if (!row) return null; c
 function renderBoard() {
   renderBoardMap();
   const b = $("#board"); b.replaceChildren();
-  if (!S.board.length) { b.append(h("div", { class:"card" }, h("h2", { text:"The board is empty" }), h("p", { class:"small", text:"Choose the crew’s concept and the system they’re in, then refresh the board. Each job runs the algebra of a mission type (Table 18) for difficulty, travel and pay, then draws an employer, the work, a place, complications and rewards from the concept’s own tables." }))); return; }
+  if (!S.board.length) { b.append(h("div", { class:"card" }, h("h2", { text:"The board is empty" }), h("p", { class:"small", text:"Choose the crew’s concept and the system they’re in, then refresh the board. Each job runs the algebra of a mission type (Atlas Compendium, Mission Generators, Table 18) for difficulty, travel and pay, then draws an employer, the work, a place, complications and rewards from the concept’s own tables." }))); return; }
   S.board.forEach((m, i) => b.append(renderMission(m, i)));
 }
 function missionMd(m) {
   const c = conceptOf(m.concept);
   const lab = (id, x) => { const row = lookup(id, x.r); return row ? `${row.n}${row.d ? ` — ${row.d}` : ""}` : `${tableName(id)}, result ${x.r}`; };
-  const lines = [`## ${missionTitle(m)}`, "", `- **Concept:** ${c.n}`, `- **Type:** ${m.type.diff} (T18: ${m.typeRoll})`,
+  const lines = [`## ${missionTitle(m)}`, "", `- **Concept:** ${c.n}`, `- **Type:** ${m.type.diff} (Atlas Compendium, Mission Generators, Table 18: ${m.typeRoll})`,
     `- **Where:** ${m.type.dest === "within" ? `within ${sysName(m.dest)}` : `${sysName(m.dest)}, ${plural(m.jumps, "jump")} from ${sysName(m.here)}`}`,
     `- **${c.emp}:** ${lab("employer." + c.id, m.lines.employer)}`, `- **${c.task}:** ${lab("task." + c.id, m.lines.task)}`,
     `- **${c.locLabel || "Location"}:** ${lab(locId(c), m.lines.location)}`,
@@ -867,7 +868,7 @@ function renderLeg(l, idx, v) {
     body, results);
 }
 function fmtDays(d) { if (!d) return "0 h"; if (d < 1) return `${Math.round(d * 24)} h`; return `${d.toFixed(d < 10 ? 1 : 0)} days`; }
-// Service (core rules 7.11): a TECHNOLOGY roll at the port's modifier; a failure costs half and rolls ship wear (7.12).
+// Service (core rules, Spaceships and Star Travel, Table 7.11): a TECHNOLOGY roll at the port's modifier; a failure costs half and rolls ship wear (7.12).
 function serviceBlock(v, t) {
   const div = +$("#v-port").value || 1000, mod = div === 500 ? ($("#v-svc").checked ? 0 : -3) : div === 2000 ? 1 : 0;
   const box = h("div", { style:"margin-top:8px" });
@@ -880,7 +881,7 @@ function serviceBlock(v, t) {
   if (out) {
     const w = out.wear && lookup("ship.wear", out.wear.r);
     box.append(h("p", { class:"small", style:"margin:6px 0 0" }, h("b", { text: out.ok ? "Serviced." : "The service fails." }), ` ${out.pool} dice: `, h("span", { class:"data", text:out.dice.join(" ") || "none" }), ` · paid ${fmtBirr(out.cost)}`),
-      out.wear ? h("p", { class:"small", style:"margin:2px 0 0;color:var(--accent)" }, h("b", { text:`Wear: ${w ? w.n : `Table 7.12, result ${out.wear.r}`}` }), w && w.d ? ` — ${w.d}` : "", h("span", { class:"muted", text:` (2d6 ${out.wear.r}). Rolling the same system twice disables the ship until repaired.` })) : null);
+      out.wear ? h("p", { class:"small", style:"margin:2px 0 0;color:var(--accent)" }, h("b", { text:`Wear: ${w ? w.n : `Table 7.12 (core rules, Spaceships and Star Travel), result ${out.wear.r}`}` }), w && w.d ? ` — ${w.d}` : "", h("span", { class:"muted", text:` (2d6 ${out.wear.r}). Rolling the same system twice disables the ship until repaired.` })) : null);
   }
   return box;
 }
@@ -965,9 +966,9 @@ function renderTravel() {
   cr.append(h("h3", { text:"Development" }), dev ? h("ul", { class:"small", style:"margin:0;padding-left:1.2em" }, dev.map(d => h("li", {}, h("b", { text:d[0] }), d[1] ? ` — ${d[1]}` : ""))) :
     h("p", { class:"small muted", text:"Each PC with time and space to themselves picks one development action. Your ledger can list them here." }));
   cr.append(h("h3", { text:"Misfortunes" }));
-  if (!v.crewRolls || !v.crewRolls.length) cr.append(h("p", { class:"small muted", text:"Rolled with the voyage: Table 44 picks the position, then a d6 picks one of that position's misfortunes." }));
+  if (!v.crewRolls || !v.crewRolls.length) cr.append(h("p", { class:"small muted", text:"Rolled with the voyage: Table 44 (Atlas Compendium, Travel) picks the position, then a d6 picks one of that position's misfortunes." }));
   else cr.append(h("ul", { class:"events" }, v.crewRolls.map((m, k) => h("li", {}, h("span", { class:"tag", text:POSITIONS[m.pos - 1] }),
-    h("div", { class:"val" }, h("b", { text: m.n || `Misfortune ${m.k} of the ${POSITIONS[m.pos - 1].toLowerCase()}'s list` }), h("span", { class:"roll", text:`T44 ${m.pos} · d6 ${m.k}` }),
+    h("div", { class:"val" }, h("b", { text: m.n || `Misfortune ${m.k} of the ${POSITIONS[m.pos - 1].toLowerCase()}'s list` }), h("span", { class:"roll", text:`Table 44 · ${m.pos} · d6 ${m.k}` }),
       m.d ? h("span", { class:"d", text:m.d }) : null, crewOf(m.pos) ? h("span", { class:"d", text:`Spotlight: ${crewOf(m.pos)}` }) : null),
     h("button", { class:"mini", type:"button", text:"Reroll", onclick:() => setV(vv => { vv.crewRolls[k] = crewOne(); }) })))));
 }

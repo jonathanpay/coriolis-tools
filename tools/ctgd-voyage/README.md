@@ -11,7 +11,7 @@ Not affiliated with, sponsored or endorsed by Free League Publishing (Fria Ligan
 
 The page ships with no rules text, tables, art or setting text from the books. It
 carries place and ship names, the league distances from the Charted Sphere map,
-section references (for example "core rules 11.3"), and my own redrawings of the
+chapter references (for example "core rules, Space Travel & Expeditions"), and my own redrawings of the
 two maps. Everything else comes from a **data file** you write and keep yourself,
 imported on the Data tab. It is stored in that browser and never uploaded.
 

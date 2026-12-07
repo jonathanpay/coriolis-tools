@@ -463,7 +463,7 @@ function orbitChart(id) {
   [from,to,sp].forEach(x => x.addEventListener("change", calc)); calc();
   wrap.append(h("div",{class:"row"}, h("label",{class:"field"},h("span",{text:"From"}),from), h("label",{class:"field"},h("span",{text:"To"}),to)),
     h("label",{class:"field",style:"margin-top:6px"},h("span",{text:"Vessel"}),sp), out,
-    h("p",{class:"note",text:"Measured along the system diagram's line, which ignores where each body sits in its orbit. Flat-space speeds from the core rules (11.2)."}), h("span",{class:"chip pub",text:o.src}));
+    h("p",{class:"note",text:"Measured along the system diagram's line, which ignores where each body sits in its orbit. Flat-space speeds from the core rules, Space Travel & Expeditions."}), h("span",{class:"chip pub",text:o.src}));
   return wrap;
 }
 
@@ -497,7 +497,7 @@ function plan(force) {
     ul.append(h("li",{}, h("div",{class:"data small",text:`${SYS[lg.from].n} → ${SYS[lg.to].n}`}), h("div",{class:"small",text:`${lg.lg} leagues · ${lg.weeks} weeks${e[3] ? " · " + e[3] : ""}${e[5] ? " · " + e[5] : ""}`}), feats.length ? h("div",{class:"small muted",text:"Passes " + feats.join(", ")}) : null, DATA && DATA.legNotes && DATA.legNotes[lg.to] ? h("div",{class:"small muted",text:DATA.legNotes[lg.to]}) : null)); });
   const weeks = legs.reduce((s,l) => s + l.weeks, 0);
   box.append(ul, h("div",{class:"totals"}, h("div",{},h("span",{class:"eyebrow",text:"Leagues"}),h("b",{text:r.lg})), h("div",{},h("span",{class:"eyebrow",text:"Weeks in stream"}),h("b",{text:weeks})), h("div",{},h("span",{class:"eyebrow",text:"Ports of call"}),h("b",{text:Math.max(0, legs.length - 1)}))),
-    h("p",{class:"note",text:"Weeks are leagues ÷ Slipstream speed, rounded up, before hazards add time (core rules 11.3)."}));
+    h("p",{class:"note",text:"Weeks are leagues ÷ Slipstream speed, rounded up, before hazards add time (core rules, Space Travel & Expeditions)."}));
   box.append(h("div",{class:"row",style:"margin-top:8px"}, h("button",{class:"btn",text:"Plan a voyage on this route",onclick:openNewVoyage})));
   if (force || !activeVoyage()) drawRoute(r.path, legs);
 }
@@ -505,10 +505,10 @@ function plan(force) {
 /* ---------- table data: placeholders unless your data file supplies the tables ---------- */
 const COLS = ["Entry/Exit","1–3 weeks","4–6 weeks","7–9 weeks","10+ weeks"];
 const colIndex = w => w <= 3 ? 1 : w <= 6 ? 2 : w <= 9 ? 3 : 4;
-const HAZ = (DATA && DATA.haz) || COLS.map(() => [1,2,3,4,5,6].map(r => [`Result ${r}`, "Read it from the Slipstream Hazards table (core rules 11.3).", {}]));
-const DUTIES = (DATA && DATA.duties) || [1,2,3,4,5,6].map(r => [`Duty ${r}`, "Read it from the crew duties table (core rules 11.3)."]);
+const HAZ = (DATA && DATA.haz) || COLS.map(() => [1,2,3,4,5,6].map(r => [`Result ${r}`, "Read it from the Slipstream Hazards table (core rules, Space Travel & Expeditions).", {}]));
+const DUTIES = (DATA && DATA.duties) || [1,2,3,4,5,6].map(r => [`Duty ${r}`, "Read it from the crew duties table (core rules, Space Travel & Expeditions)."]);
 const EVENTS = (DATA && DATA.events) || {};
-const MUTINY = (DATA && DATA.mutiny) || {n:"Mutiny",d:"At Morale 0 the crew refuses orders (core rules 11.2)."};
+const MUTINY = (DATA && DATA.mutiny) || {n:"Mutiny",d:"At Morale 0 the crew refuses orders (core rules, Space Travel & Expeditions)."};
 const r6 = () => 1 + Math.floor(Math.random() * 6);
 const d66 = () => r6() * 10 + r6();
 const evTables = () => Object.keys(EVENTS).filter(k => !EVENTS[k].sp || spoilOn);
@@ -732,7 +732,7 @@ function renderPlan(v) {
   const proj = projection(v); head.append(h("p",{class:"small",text:`If everything planned happens: Hull ${proj.hull}/${v.hullMax}, Morale ${proj.morale}/${v.moraleMax} on arrival${proj.mutiny ? `. Morale first hits 0 in ${proj.mutiny}: ${MUTINY.n}` : ""}${proj.wreck ? `. Hull first hits 0 in ${proj.wreck}` : ""}.`}));
   const cr = h("input",{type:"checkbox",id:"as-repair"}); cr.checked = assumeRepair; cr.addEventListener("change", () => { assumeRepair = cr.checked; store.set("gd-assume-repair", assumeRepair ? "1" : "0"); renderVoyagesTab(); });
   const cf = h("input",{type:"checkbox",id:"as-fest"}); cf.checked = assumeFest; cf.addEventListener("change", () => { assumeFest = cf.checked; store.set("gd-assume-fest", assumeFest ? "1" : "0"); renderVoyagesTab(); });
-  head.append(h("div",{class:"row small"}, h("label",{},cr," Count en-route repairs (1 Hull a week, 11.2)"), h("label",{},cf," Count weekly festivities (+1 Morale, 11.3)")), h("p",{class:"note",text:"Entry and exit mishaps, port repairs and shore leave aren't counted."}));
+  head.append(h("div",{class:"row small"}, h("label",{},cr," Count en-route repairs (1 Hull a week, core rules)"), h("label",{},cf," Count weekly festivities (+1 Morale, core rules)")), h("p",{class:"note",text:"Entry and exit mishaps, port repairs and shore leave aren't counted."}));
   if (canWrite) {
     const evSel = h("select",{id:"pl-ev"}); evSel.append(h("option",{value:"",text:"No voyage events"})); evTables().forEach(k => evSel.append(h("option",{value:k,text:`${EVENTS[k].name} (${EVENTS[k].src})`}))); evSel.value = v.evTable || "";
     evSel.addEventListener("change", () => { const x = clone(v); x.evTable = evSel.value || null; save(x); });
@@ -809,7 +809,7 @@ function slotRow(v, k, w, met) {
 let fleetSel = store.get("gd-fleet-sel") || "rigel";
 function renderFleet() {
   const L_ = $("#fleet-list"), M_ = $("#fleet-main"); if (!L_) return; L_.replaceChildren(); M_.replaceChildren();
-  L_.append(h("h2",{text:"The fleet"}), h("p",{class:"small muted",text:"Every Greatship and Slipstream Cruiser on the Guild’s register, as named in the core rules (11.2). Ships with stats, from your data file or your own edits, are marked."}));
+  L_.append(h("h2",{text:"The fleet"}), h("p",{class:"small muted",text:"Every Greatship and Slipstream Cruiser on the Guild’s register, as named in the core rules, Space Travel & Expeditions. Ships with stats, from your data file or your own edits, are marked."}));
   const groups = [["Greatships in service", f => f.cls === "GSV" && f.status === "active"], ["Slipstream Cruisers in service", f => f.cls === "SSC" && f.status === "active"], ["Missing", f => f.status === "missing"], ["Lost", f => f.status === "lost"], ["Decommissioned", f => f.status === "decommissioned"]];
   groups.forEach(([t, test]) => { const ships = fleet().filter(test); if (!ships.length) return; L_.append(h("h3",{text:t}));
     const box = h("div",{class:"fleetgrid"}); ships.forEach(f => box.append(h("button",{class:"shipbtn","aria-current":String(f.id === fleetSel),onclick:() => { fleetSel = f.id; store.set("gd-fleet-sel", f.id); renderFleet(); }}, h("span",{text:f.n}), f.hull ? h("span",{class:"chip pub",text:"Stats"}) : null))); L_.append(box); });
@@ -820,7 +820,7 @@ function renderFleet() {
   const d = CLASS_DEFAULT[f.cls];
   const stat = (k, v_) => h("div",{}, h("span",{class:"eyebrow",text:k}), h("b",{text: v_ == null || v_ === "" ? "—" : String(v_)}));
   card.append(h("div",{class:"totals"}, stat("Hull", f.hull ?? `${d.hullRange}?`), stat("Flat space", f.flat ? `${f.flat} AD/day` : `${d.flat} AD/day?`), stat("Slipstream", f.slip ? `${f.slip} lg/wk` : `${d.slip} lg/wk?`), stat("Crew", f.crew), stat("Morale", f.morale), stat("Greatship Pilot", f.gp)));
-  if (!f.hull) card.append(h("p",{class:"note",text:`No stats for the ${f.n} yet. Values with a question mark are the class defaults (core rules 11.2).`}));
+  if (!f.hull) card.append(h("p",{class:"note",text:`No stats for the ${f.n} yet. Values with a question mark are the class defaults (core rules, Space Travel & Expeditions).`}));
   [["Captain", f.captain], ["Launched", f.launched], ["Route", f.route]].forEach(([k, x]) => { if (x) card.append(h("p",{class:"small"}, h("b",{text:k + ": "}), x)); });
   if (f.note) card.append(h("p",{class:"small",text:f.note}));
   if (f.upg && f.upg.length) { card.append(h("h3",{text:"Upgrades and features"})); const ul = h("ul",{class:"small"}); f.upg.forEach(u => ul.append(h("li",{text:u}))); card.append(ul); }
@@ -903,7 +903,7 @@ function drawHorizon() {
     el("title",{},g).textContent = f.n; clickable(g, () => showLH(f)); f.g = g; });
   panZoom(hv, 2576, 1994);
 }
-const basisChip = b => b === "jon" ? h("span",{class:"chip jon",text:"My reading"}) : b === "map" ? h("span",{class:"chip pub",text:"Map label"}) : /\d/.test(b) ? h("span",{class:"chip pub",text:"Core rules " + b}) : h("span",{class:"chip",text: b === "guess" ? "Guess" : "Inferred"});
+const basisChip = b => b === "jon" ? h("span",{class:"chip jon",text:"My reading"}) : b === "map" ? h("span",{class:"chip pub",text:"Map label"}) : b === "core" ? h("span",{class:"chip pub",text:"Core rules, Jumuah & the Charted Sphere"}) : h("span",{class:"chip",text: b === "guess" ? "Guess" : "Inferred"});
 function keySwatch(c) { const s = el("svg",{viewBox:"-40 -34 80 68"}); s.classList.add("chart"); const g = el("g",{},s);
   if (c === "border") el("path",{d:"M-36 10 Q0 -20 36 10",class:"border"},g);
   else if (c === "bearing") { el("path",{d:"M-30 20L24 -16",class:"sym","stroke-dasharray":"8 6"},g); el("path",{d:"M10 -16L24 -16L18 -3",class:"sym"},g); }
@@ -920,11 +920,11 @@ function buildHorizonKey() { const k = $("#horizon-key"); const off = new Set();
     const btn = h("button",{class:"filter","aria-pressed":"true","aria-label":`Show or hide: ${cl.t}`}); btn.append(sw);
     const toggle = () => { const grp = lhGroups[cl.c]; if (!grp) return; const hide = !off.has(cl.c); hide ? off.add(cl.c) : off.delete(cl.c); grp.classList.toggle("hidden", hide); btn.setAttribute("aria-pressed", String(!hide)); sw.classList.toggle("off", hide); lab.classList.toggle("off", hide); };
     btn.addEventListener("click", toggle); lab.style.cursor = "pointer"; lab.addEventListener("click", toggle); k.append(btn, lab); });
-  k.after(h("p",{class:"note",text:"The scallop and the hexagon are my own readings of the map. Everything else comes from the map's own labels, the core rules (10.6), or inference."}));
+  k.after(h("p",{class:"note",text:"The scallop and the hexagon are my own readings of the map. Everything else comes from the map's own labels, the core rules (Jumuah & the Charted Sphere), or inference."}));
 }
 function buildSphereKey() { const k = $("#sphere-key");
   const rows = [
-    [g => sun(g,0,0), "Jumuah", "Home system.", "10.1"],
+    [g => sun(g,0,0), "Jumuah", "Home system.", "core"],
     [g => { scallop(g,0,0,22,11); el("circle",{cx:0,cy:0,r:12,class:"sym"},g); dot(g,0,0,6); }, "Inhabited system", "One of the eleven charted systems.", "jon"],
     [g => { hex(g,0,0,26); hex(g,0,0,18); dot(g,0,0,6); }, "Designated: goal", "Uncharted, singled out to reach.", "jon"],
     [g => { rings(g,0,0,[18],"4 5"); dot(g,0,0,6); }, "Uncharted star", "Seen, not reached.", "inferred"],
