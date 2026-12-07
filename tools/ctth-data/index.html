@@ -60,7 +60,7 @@ footer .ooc{margin:0}
 <h1>Records desk<span class="slash"> /</span></h1>
 <p class="dek">Our terminals know the algebra. The words have to come from your own archive.</p>
 
-<p>Every terminal in this office knows the algebra: it throws the dice, reads a range and chains a modifier. The Bulletin board does it for jobs, the chart office for systems, and the sheet press for crews, ships and the people you meet. None of them carries the entries. Those were compiled by others and stay under their seal, so the board will tell you to <em>read Table 19, result 31</em> and leave you to look it up.</p>
+<p>Every terminal in this office knows the algebra: it throws the dice, reads a range and chains a modifier. The Bulletin board does it for jobs, the chart office for systems, and the sheet press for crews, ships and the people you meet. None of them carries the entries. Those were compiled by others and stay under their seal, so the board will tell you to <em>read Table 19 in the Atlas Compendium, result 31</em> and leave you to look it up.</p>
 
 <p>To have it say <em>Judicator</em> instead, you bring us a ledger: the entries copied out of <strong>your own copy</strong> of the books, one line per result. The desk hands out blank ledgers with every table ruled and numbered. You do the inking.</p>
 
@@ -133,21 +133,23 @@ footer .ooc{margin:0}
 <h2>The ledger’s index</h2>
 
 <table>
-<thead><tr><th>Id</th><th>What it is</th><th>Dice</th></tr></thead>
+<thead><tr><th>Id</th><th>What it is</th><th>Atlas Compendium</th><th>Dice</th></tr></thead>
 <tbody>
-<tr><td><code>employer.&lt;concept&gt;</code></td><td>Who is offering the job</td><td>D66</td></tr>
-<tr><td><code>task.&lt;concept&gt;</code></td><td>What the job is. For traders, the goods</td><td>D66</td></tr>
-<tr><td><code>location.&lt;concept&gt;</code></td><td>Where it happens. For traders, the destination</td><td>D66</td></tr>
-<tr><td><code>complication.&lt;concept&gt;</code></td><td>What goes wrong</td><td>D66</td></tr>
-<tr><td><code>reward.&lt;concept&gt;</code></td><td>What it pays besides birr</td><td>D66</td></tr>
-<tr><td><code>w.size</code>, <code>w.atmosphere</code>, <code>w.temperature</code>, <code>w.geosphere</code>, <code>w.population</code>, <code>w.spaceport</code>, <code>w.orbit</code></td><td>Planets</td><td>2D6</td></tr>
-<tr><td><code>w.gasSize</code>, <code>w.gasColour</code>, <code>w.gasTemp</code>, <code>w.gasChar</code></td><td>Gas giants</td><td>2D6</td></tr>
-<tr><td><code>w.beltSize</code>, <code>w.beltComp</code>, <code>w.beltChar</code></td><td>Asteroid belts</td><td>D6, D6, 2D6</td></tr>
-<tr><td><code>w.hook</code></td><td>A reason to go there</td><td>D66</td></tr>
-<tr><td><code>w.factionCount</code>, <code>w.faction</code></td><td>Factions on a world</td><td>D6, 2D6</td></tr>
-<tr><td><code>mission.type</code></td><td>Mission difficulty and the board’s numbers. <em>Already inked</em></td><td>D66</td></tr>
+<tr><td><code>employer.&lt;concept&gt;</code></td><td>Who is offering the job</td><td>Mission Generators, Tables 19, 24, 29, 34, 38</td><td>D66</td></tr>
+<tr><td><code>task.&lt;concept&gt;</code></td><td>What the job is. For traders, the goods</td><td>Mission Generators, Tables 21, 26, 31, 36, 40</td><td>D66</td></tr>
+<tr><td><code>location.&lt;concept&gt;</code></td><td>Where it happens. For traders, the destination</td><td>Mission Generators, Tables 22, 27, 32, 41</td><td>D66</td></tr>
+<tr><td><code>complication.&lt;concept&gt;</code></td><td>What goes wrong</td><td>Mission Generators, Tables 23, 28, 33, 37, 42</td><td>D66</td></tr>
+<tr><td><code>reward.&lt;concept&gt;</code></td><td>What it pays besides birr</td><td>Mission Generators, Tables 20, 25, 30, 35, 39</td><td>D66</td></tr>
+<tr><td><code>w.size</code>, <code>w.atmosphere</code>, <code>w.temperature</code>, <code>w.geosphere</code>, <code>w.population</code>, <code>w.spaceport</code>, <code>w.orbit</code></td><td>Planets</td><td>The System Generator, Tables 1 and 9–14</td><td>2D6</td></tr>
+<tr><td><code>w.gasSize</code>, <code>w.gasColour</code>, <code>w.gasTemp</code>, <code>w.gasChar</code></td><td>Gas giants</td><td>The System Generator, Tables 2–5</td><td>2D6</td></tr>
+<tr><td><code>w.beltSize</code>, <code>w.beltComp</code>, <code>w.beltChar</code></td><td>Asteroid belts</td><td>The System Generator, Tables 6–8</td><td>D6, D6, 2D6</td></tr>
+<tr><td><code>w.hook</code></td><td>A reason to go there</td><td>The System Generator, Table 15</td><td>D66</td></tr>
+<tr><td><code>w.factionCount</code>, <code>w.faction</code></td><td>Factions on a world</td><td>The System Generator, Tables 16–17</td><td>D6, 2D6</td></tr>
+<tr><td><code>mission.type</code></td><td>Mission difficulty and the board’s numbers. <em>Already inked</em></td><td>Mission Generators, Table 18</td><td>D66</td></tr>
 </tbody>
 </table>
+
+<p>The ids are the ledger’s own labels; the third column says where each table sits in the <em>Atlas Compendium</em>. Each concept has its own table, in the order agents, mercenaries, explorers, pilgrims (who share theirs with entertainers and nomads) and free traders.</p>
 
 <p>The board posts work for seven kinds of crew: <code>agents</code>, <code>mercenaries</code>, <code>explorers</code>, <code>pilgrims</code>, <code>entertainers</code>, <code>nomads</code> and <code>traders</code>. Pilgrims, entertainers and nomads have no <code>location</code> table of their own; they borrow the agents’.</p>
 

@@ -75,7 +75,7 @@ function presetPicker(kind,obj,index){
   if(kind==='ship'){const s=newSheet('ship');s.values=structuredClone(p.values);s.tables=structuredClone(p.tables);s.values.name=p.label;sheets.push(s);active=s.id;}
   else{if(current().entries.length>=100)return status('Maximum 100 NPCs per sheet.');const isBlank=!Object.values(obj).some(v=>v!==''&&v!=null);const values=structuredClone(p.values);if(isBlank)current().entries[index]=values;else current().entries.push(values);}
   touch();render();status('Preset loaded. All fields are editable.');
- }}),el('p',{class:'note',text:kind==='ship'?'Creates a new ship with model stats, modules and features. Your current ship is kept.':'Uses Table 15.1 attributes, reputation and skills. Fills a blank entry or adds a new NPC.'}));
+ }}),el('p',{class:'note',text:kind==='ship'?'Creates a new ship with model stats, modules and features. Your current ship is kept.':'Uses Table 15.1 (core rules, Campaign) attributes, reputation and skills. Fills a blank entry or adds a new NPC.'}));
 }
 /* ---------- the campaign ---------- */
 const CAMPAIGN=window.CtthCampaign||null;
