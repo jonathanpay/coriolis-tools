@@ -5,9 +5,11 @@ import { drawMap, mapKey, systemChart } from "./chart.js";
 
 const $ = s => document.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (attrs[k] == null || attrs[k] === false) continue; if (k === "text") e.textContent = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else if (k === "value") e.value = attrs[k]; else if (k === "checked") e.checked = !!attrs[k]; else e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+/* Campaign state is kept per campaign: sk() adds the active campaign's prefix (none for the first). */
+const sk = k => (window.CtthCampaign && window.CtthCampaign.scope ? window.CtthCampaign.scope(k) : k);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+  get(k, d) { try { const v = localStorage.getItem(sk(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(sk(k), JSON.stringify(v)); return true; } catch { return false; } }
 };
 const plural = (n, w, p) => `${n} ${n === 1 ? w : (p || w + "s")}`;
 const say = (id, msg) => { const el = document.getElementById(id); if (el) el.textContent = msg; };

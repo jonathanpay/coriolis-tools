@@ -326,13 +326,15 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
 </footer>
 
 <script src="/tools/ctth-campaign.js"></script>
+<script src="/tools/ctth-nav.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (attrs[k] == null || attrs[k] === false) continue; if (k === "text") e.textContent = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else if (k === "value") e.value = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
 const sv = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const sk = k => (window.CtthCampaign && window.CtthCampaign.scope ? window.CtthCampaign.scope(k) : k);
+const store = { get(k, d){ try { const v = localStorage.getItem(sk(k)); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem(sk(k), JSON.stringify(v)); } catch {} } };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- the deck: card titles as printed on the Icon deck (63 is "Person of Influence" and 66 is "Djinn", with no article), glosses my own ---------- */

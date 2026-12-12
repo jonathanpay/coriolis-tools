@@ -288,6 +288,7 @@ footer.notice a{color:inherit}
 </footer>
 <script src="/tools/ctth-horizon.js"></script>
 <script src="/tools/ctth-campaign.js"></script>
+<script src="/tools/ctth-nav.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -295,10 +296,12 @@ const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
 const NS = "http://www.w3.org/2000/svg";
 const keep = kids => kids.flat().filter(c => c != null && c !== false);
 const sv = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+/* Campaign state is kept per campaign: sk() adds the active campaign's prefix (none for the first). */
+const sk = k => (window.CtthCampaign && window.CtthCampaign.scope ? window.CtthCampaign.scope(k) : k);
 const store = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
-  del(k){ try { localStorage.removeItem(k); } catch {} }
+  get(k, d){ try { const v = localStorage.getItem(sk(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(sk(k), JSON.stringify(v)); return true; } catch { return false; } },
+  del(k){ try { localStorage.removeItem(sk(k)); } catch {} }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

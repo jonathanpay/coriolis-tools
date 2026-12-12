@@ -9,7 +9,9 @@ const jar = new Map();
 globalThis.localStorage = {
   getItem: k => (jar.has(k) ? jar.get(k) : null),
   setItem: (k, v) => { if (String(v).length > 5e6) throw new Error('quota'); jar.set(k, String(v)); },
-  removeItem: k => jar.delete(k)
+  removeItem: k => jar.delete(k),
+  key: i => [...jar.keys()][i] ?? null,
+  get length() { return jar.size; }
 };
 const events = {};
 globalThis.window = {
@@ -147,4 +149,86 @@ test('the debounced saver coalesces keystrokes into one write per kind', async (
   await new Promise(r => setTimeout(r, 60));
   assert.equal(C.get('npc', 'npc-z').name, 'Raf');
   assert.equal(C.get('npc', 'npc-z').data.notes, 'abc');
+});
+
+/* ---- several campaigns ---- */
+/* The store fixes its campaign when the page loads, so each test loads a fresh copy of the script. */
+function load() {
+  const w = { addEventListener() {}, console };
+  const prev = globalThis.window;
+  globalThis.window = w;
+  new Function(source)();
+  globalThis.window = prev;
+  return w.CtthCampaign;
+}
+
+test('a first visit has one campaign, "main", on the original keys', () => {
+  jar.clear();
+  const c = load();
+  assert.equal(c.ACTIVE, 'main');
+  assert.equal(c.KEY, 'ctth-campaign-v1');
+  assert.deepEqual(c.campaigns().map(x => [x.id, x.name, x.active]), [['main', 'Campaign 1', true]]);
+  assert.equal(c.scope('mb-log'), 'mb-log');
+});
+
+test('another campaign gets its own store and prefixes only campaign state', () => {
+  jar.clear();
+  let c = load();
+  c.upsert('npc', { name: 'Rafiq', data: {} });
+  const second = c.createCampaign('The Algol run');
+  assert.ok(second && second.id !== 'main');
+  assert.ok(c.setActive(second.id));
+  c = load();
+  assert.equal(c.ACTIVE, second.id);
+  assert.equal(c.KEY, `ctth-campaign-v1:${second.id}`);
+  assert.equal(c.count(c.read()), 0, 'the new campaign starts empty');
+  assert.equal(c.scope('mb-log'), `c-${second.id}/mb-log`);
+  assert.equal(c.scope('ctth-atlas-v1'), `c-${second.id}/ctth-atlas-v1`);
+  assert.equal(c.scope('ctth-sheets-v1'), `c-${second.id}/ctth-sheets-v1`);
+  assert.equal(c.scope('is-npcs'), `c-${second.id}/is-npcs`);
+  for (const shared of ['mb-data', 'ctth-sheets-tables-v1', 'ctth-sheets-presets-v1', 'ctth-sheets-theme', 'is-use-scans']) {
+    assert.equal(c.scope(shared), shared, `${shared} is about the books or the reader, not the campaign`);
+  }
+  c.upsert('npc', { name: 'Someone else', data: {} });
+  assert.equal(c.all('npc').length, 1);
+  assert.ok(c.setActive('main'));
+  c = load();
+  assert.deepEqual(c.all('npc').map(n => n.name), ['Rafiq']);
+});
+
+test('renaming, switching to an unknown id, and a damaged index', () => {
+  jar.clear();
+  const c = load();
+  const other = c.createCampaign('  Two   words  ');
+  assert.equal(other.name, 'Two words');
+  assert.ok(c.renameCampaign(other.id, 'Renamed'));
+  assert.equal(c.campaigns().find(x => x.id === other.id).name, 'Renamed');
+  assert.equal(c.setActive('nope'), false);
+  jar.set('ctth-campaigns-v1', '{not json');
+  assert.equal(load().ACTIVE, 'main');
+  jar.set('ctth-campaigns-v1', JSON.stringify({ format: 'ctth-campaigns/1', active: 'ghost', list: [{ id: 'main', name: 'A' }] }));
+  assert.equal(load().ACTIVE, 'main', 'an active id that is not in the list falls back to main');
+});
+
+test('deleting a campaign removes its store and every key under its prefix, and spares the rest', () => {
+  jar.clear();
+  let c = load();
+  c.upsert('npc', { name: 'Keep', data: {} });
+  jar.set('mb-log', '["main log"]');
+  const doomed = c.createCampaign('Doomed');
+  c.setActive(doomed.id);
+  c = load();
+  c.upsert('npc', { name: 'Gone', data: {} });
+  jar.set(c.scope('mb-log'), '["doomed log"]');
+  jar.set('mb-data', '{"shared":true}');
+  assert.equal(c.deleteCampaign(doomed.id), false, 'the open campaign cannot be deleted');
+  c.setActive('main');
+  c = load();
+  assert.equal(c.deleteCampaign('main'), false, 'the first campaign cannot be deleted');
+  assert.ok(c.deleteCampaign(doomed.id));
+  assert.deepEqual([...jar.keys()].filter(k => k.includes(doomed.id) && k !== 'ctth-campaigns-v1'), []);
+  assert.equal(jar.get('mb-log'), '["main log"]');
+  assert.equal(jar.get('mb-data'), '{"shared":true}');
+  assert.deepEqual(c.all('npc').map(n => n.name), ['Keep']);
+  assert.equal(c.campaigns().length, 1);
 });

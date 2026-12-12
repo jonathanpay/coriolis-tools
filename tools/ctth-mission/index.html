@@ -328,6 +328,7 @@ footer.notice a{color:inherit}
 </footer>
 <script src="/tools/ctth-horizon.js"></script>
 <script src="/tools/ctth-campaign.js"></script>
+<script src="/tools/ctth-nav.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -335,10 +336,12 @@ const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
 const NS = "http://www.w3.org/2000/svg";
 const keep = kids => kids.flat().filter(c => c != null && c !== false);
 const sv = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+/* Campaign state is kept per campaign: sk() adds the active campaign's prefix (none for the first). */
+const sk = k => (window.CtthCampaign && window.CtthCampaign.scope ? window.CtthCampaign.scope(k) : k);
 const store = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
-  del(k){ try { localStorage.removeItem(k); } catch {} }
+  get(k, d){ try { const v = localStorage.getItem(sk(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(sk(k), JSON.stringify(v)); return true; } catch { return false; } },
+  del(k){ try { localStorage.removeItem(sk(k)); } catch {} }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1265,7 +1268,7 @@ $("#draw").addEventListener("click", () => { $("#drawn").replaceChildren(cardVie
 $("#shuffle").addEventListener("click", () => { S.deck = freshDeck(); save("deck"); renderDeck(); $("#drawn").replaceChildren(); });
 
 const VKEYS = ["v-speed","v-pcs","v-route","v-crew","v-value","v-port","v-misf","v-cap","v-tech"];
-["v-curse","v-am","v-svc"].forEach(k => { const el = document.getElementById(k); try { el.checked = JSON.parse(localStorage.getItem("mb-" + k) || "false"); } catch {} el.addEventListener("change", () => { try { localStorage.setItem("mb-" + k, JSON.stringify(el.checked)); } catch {} renderTravel(); }); });
+["v-curse","v-am","v-svc"].forEach(k => { const el = document.getElementById(k); try { el.checked = JSON.parse(localStorage.getItem(sk("mb-" + k)) || "false"); } catch {} el.addEventListener("change", () => { try { localStorage.setItem(sk("mb-" + k), JSON.stringify(el.checked)); } catch {} renderTravel(); }); });
 const vset = store.get("mb-vset", {});
 VKEYS.forEach(k => { if (vset[k] != null) $("#" + k).value = vset[k]; $("#" + k).addEventListener("change", () => { vset[k] = $("#" + k).value; store.set("mb-vset", vset); renderTravel(); }); });
 $("#v-ship").addEventListener("change", e => useCampaignShip(e.target.value));

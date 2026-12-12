@@ -1,5 +1,6 @@
 import {TYPES,CONCEPTS,identity,attributes,skills,bodyFields,missionFields,npcFields,newSheet,validateArchive,validateData,generator,FORMAT} from './model.js';
-const $=s=>document.querySelector(s),KEY='ctth-sheets-v1',DATAKEY='ctth-sheets-tables-v1',PRESETKEY='ctth-sheets-presets-v1',THEMEKEY='ctth-sheets-theme';
+const sk=k=>(window.CtthCampaign&&window.CtthCampaign.scope?window.CtthCampaign.scope(k):k);
+const $=s=>document.querySelector(s),KEY=sk('ctth-sheets-v1'),DATAKEY='ctth-sheets-tables-v1',PRESETKEY='ctth-sheets-presets-v1',THEMEKEY='ctth-sheets-theme';
 const PRESETFORMAT='coriolis-sheets-presets/1';
 /* The generation tables and the NPC and ship presets are the books' contents, so
  * none of it ships with the tool: both are imported from your own copy and kept
@@ -13,7 +14,7 @@ function validatePresets(x){
   return out;
 }
 /* Sheets saved before the ctth rename live under coriolis-sheets-*; carry them over once. */
-try{for(const [from,to] of [['coriolis-sheets-v1',KEY],['coriolis-sheets-tables-v1',DATAKEY],['coriolis-sheets-theme',THEMEKEY]]){if(localStorage.getItem(to)==null){const v=localStorage.getItem(from);if(v!=null)localStorage.setItem(to,v);}}}catch{}
+try{for(const [from,to] of [...(KEY==='ctth-sheets-v1'?[['coriolis-sheets-v1',KEY]]:[]),['coriolis-sheets-tables-v1',DATAKEY],['coriolis-sheets-theme',THEMEKEY]]){if(localStorage.getItem(to)==null){const v=localStorage.getItem(from);if(v!=null)localStorage.setItem(to,v);}}}catch{}
 const el=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='text')n.textContent=v;else if(k==='class')n.className=v;else n.setAttribute(k,v);}n.append(...children.flat().filter(x=>x!=null));return n;};
 let presets={npcs:[],ships:[]},saveWarning='';
 let sheets=[],active,type='character',data=null,dataSource='',startupError='',loadFailed=false;
