@@ -28,7 +28,7 @@ function persist(){if(loadFailed){status(startupError);return;}try{localStorage.
 function touch(){current().updated=new Date().toISOString();persist();updateLibrary();pushSheet();}
 function title(s){return s.values.name||`Untitled ${TYPES[s.type].toLowerCase()}`;}
 function updateLibrary(){const l=$('#library');l.replaceChildren(...sheets.filter(s=>s.type===type).map(s=>el('option',{value:s.id,text:title(s)})));l.value=active;}
-function switchType(t){type=t;let s=sheets.find(s=>s.type===t);if(!s){s=newSheet(t);sheets.push(s);}active=s.id;persist();render();}
+function switchType(t){leaveWeb();type=t;let s=sheets.find(s=>s.type===t);if(!s){s=newSheet(t);sheets.push(s);}active=s.id;persist();render();}
 function printSpan(value,kind){return el('span',{class:'print-value',text:kind==='check'?(value?'Yes':'No'):String(value??'')});}
 function control(obj,field,scope='sheet'){
  const [key,label,kind]=field,opts=Array.isArray(kind)?kind:null;
@@ -75,6 +75,41 @@ function linksSection(kind,id){
  box.append(el('div',{class:'row'},rel,target,el('button',{class:'mini',type:'button',text:'Link',onclick:()=>{if(!target.value)return;const [k,...rest]=target.value.split(':');const d=defs[Number(rel.value)];if(C.link(self,{kind:k,id:rest.join(':')},d.rel)){render();status('Linked.');}else status('Could not link those.');}})));
  return box;
 }
+/* ---------- the web: everything in the campaign and how it is tied together ---------- */
+let webOpen=false;
+const WEB_ORDER=[['mission','Missions'],['system','Systems'],['npc','NPCs'],['ship','Ships'],['story','Stories'],['map','Maps']];
+function webTab(){return el('button',{class:'btn quiet','aria-current':String(webOpen),text:'The web',title:'Everything in the campaign and what it is tied to',onclick:()=>{webOpen=true;render();}});}
+function leaveWeb(){webOpen=false;}
+function renderWeb(){
+ const ed=$('#editor');ed.dataset.sheetType='web';
+ const C=CAMPAIGN;
+ const head=el('div',{class:'sheet-title'},el('div',{},el('div',{class:'eyebrow',text:'Coriolis · The Third Horizon'}),el('h2',{id:'sheet-heading',text:`The web · ${C?C.activeCampaign().name:'campaign'}`})),el('div',{class:'seal','aria-hidden':'true'},el('span',{text:'✦'})));
+ if(!C)return ed.replaceChildren(head,el('p',{class:'note',text:'The campaign store did not load. Reload the page and try again.'}));
+ const db=C.read(),total=C.count(db);
+ const body=el('div',{class:'web'});
+ if(!total)body.append(el('p',{class:'note',text:'The campaign is empty. Share a sheet, send a job from the Mission Board, or save a reading, and it appears here. Link things together and the web fills in.'}));
+ for(const [kind,label] of WEB_ORDER){
+  const list=C.all(kind);if(!list.length)continue;
+  const sec=el('section',{class:'section wide'},el('h3',{text:`${label} · ${list.length}`}));
+  list.forEach(e=>{
+   const links=C.linksFor(kind,e.id),d=e.data||{},gaps=[];
+   if(kind==='mission'){if(!links.some(l=>l.rel==='employer'&&l.dir==='out'))gaps.push('no employer linked');if(!links.some(l=>l.rel==='destination'&&l.dir==='out'))gaps.push('no destination linked');}
+   const facts=[];
+   if(kind==='mission'){if(d.reward)facts.push(d.reward);facts.push(d.reading?'twist written':'no twist yet');}
+   if(kind==='npc'&&d.icon)facts.push(d.icon);
+   if(kind==='system'){if(d.star)facts.push(d.star);if(Array.isArray(d.bodies)&&d.bodies.length)facts.push(`${d.bodies.length} bod${d.bodies.length===1?'y':'ies'}`);facts.push(d.reading?'place read':'not read');}
+   const act=kind==='mission'?['Read the twist','mission']:kind==='npc'?['Draw a spread','npc']:kind==='system'?['Read this place','system']:kind==='story'?['Open the story','story']:null;
+   const card=el('article',{class:'web-card'},
+    el('div',{class:'web-head'},el('b',{text:e.name||'Unnamed'}),el('span',{class:'link-kind',text:facts.join(' · ')}),act?el('a',{class:'mini',href:`/tools/ctth-readings/?${act[1]}=${encodeURIComponent(e.id)}`,text:act[0]}):null),
+    links.length?el('ul',{class:'link-list'},links.map(l=>el('li',{},el('span',{class:'link-rel',text:l.label}),' ',el('b',{text:l.entity.name||'Unnamed'}),el('span',{class:'link-kind',text:` ${KIND_NAME[l.other.kind]||l.other.kind}`})))):el('p',{class:'note',text:'Not tied to anything yet.'}),
+    gaps.length?el('p',{class:'note',text:gaps.join(' · ')}):null,
+    el('details',{class:'no-print'},el('summary',{text:'Edit links'}),linksSection(kind,e.id)));
+   sec.append(card);
+  });
+  body.append(sec);
+ }
+ ed.replaceChildren(head,body);
+}
 function repeats(grid,fields,label){const s=current();s.entries.forEach((obj,i)=>{
  const section=fieldset(`${label} ${String(i+1).padStart(2,'0')}`,fields,obj,true,`entry${i}`);section.classList.add('repeat-card');if(type==='npc')section.prepend(presetPicker('npc',obj,i));if(type==='npc')section.append(derived(obj,'Stress points'));
  if(obj.cid&&CAMPAIGN){const linked=CAMPAIGN.get(type,obj.cid);section.append(el('div',{class:'campaign-link no-print'},el('span',{class:'campaign-chip',text:'Campaign'}),el('span',{class:'campaign-name',text:(linked&&linked.name)||'shared'}),type==='npc'?el('a',{class:'mini',href:`/tools/ctth-readings/?npc=${encodeURIComponent(obj.cid)}`,text:'Draw a spread'}):null,type==='mission'?el('a',{class:'mini',href:`/tools/ctth-readings/?mission=${encodeURIComponent(obj.cid)}`,text:'Read the twist'}):null,el('button',{class:'mini',text:'Unlink',onclick:()=>{delete obj.cid;touch();render();status('Unlinked here. The campaign keeps its own copy.');}})));if(type==='npc'||type==='mission')section.append(linksSection(type,obj.cid));}
@@ -114,7 +149,7 @@ function shareSheet(){
  status(n?`Shared ${n===1?`“${single}”`:`${n} entries from “${title(s)}”`} with the campaign. The Mission Board and Icon Readings can see ${n===1?'it':'them'} now.`:'Give the sheet a name first. There is nothing to share yet.');
 }
 function fromEntity(e,kind){const o={cid:e.id};for(const [k,v] of Object.entries(e.data||{})){if(k==='bodies'||SHIP_TABLES.includes(k))continue;o[k]=v;}if(!o.name&&e.name)o.name=e.name;const rk=readingKey(kind);if(e.spread&&e.spread.reading&&!o[rk])o[rk]=e.spread.reading;return o;}
-function importEntity(kind,id){
+function importEntity(kind,id){leaveWeb();
  if(!CAMPAIGN)return status('The campaign store did not load. Reload the page and try again.');
  const e=CAMPAIGN.get(kind,id);if(!e)return status('That entry is no longer in the campaign.');
  const s=current();
@@ -170,7 +205,7 @@ function updateCampaign(){
  $('#campaign-status').textContent=linked.length?`${linked.length} linked here · ${total} in the campaign.`:total?`Nothing from this sheet is shared yet · ${total} in the campaign.`:'The campaign is empty. Share a sheet to start it.';
 }
 const campaignCount=()=>(CAMPAIGN?CAMPAIGN.count(CAMPAIGN.read()):0);
-function render(){const s=current();type=s.type;$('#types').replaceChildren(...Object.entries(TYPES).map(([t,name])=>el('button',{class:'btn quiet','aria-current':String(t===type),text:name,onclick:()=>switchType(t)})));updateLibrary();const ed=$('#editor'),grid=el('div',{class:'sheet-grid'});ed.dataset.sheetType=type;ed.replaceChildren(el('div',{class:'sheet-title'},el('div',{},el('div',{class:'eyebrow',text:'Coriolis · The Third Horizon'}),el('h2',{id:'sheet-heading',text:title(s)})),el('div',{class:'seal','aria-hidden':'true'},el('span',{text:'✦'}))),grid);
+function render(){const s=current();type=s.type;$('#types').replaceChildren(...Object.entries(TYPES).map(([t,name])=>el('button',{class:'btn quiet','aria-current':String(!webOpen&&t===type),text:name,onclick:()=>switchType(t)})),webTab());updateLibrary();if(webOpen){renderWeb();return;}const ed=$('#editor'),grid=el('div',{class:'sheet-grid'});ed.dataset.sheetType=type;ed.replaceChildren(el('div',{class:'sheet-title'},el('div',{},el('div',{class:'eyebrow',text:'Coriolis · The Third Horizon'}),el('h2',{id:'sheet-heading',text:title(s)})),el('div',{class:'seal','aria-hidden':'true'},el('span',{text:'✦'}))),grid);
  if(type==='ship')grid.append(presetPicker('ship'));
  if(type==='character')character(grid);if(type==='ship')ship(grid);if(type==='system')system(grid);
  if(type==='mission'){grid.append(fieldset('Mission board',[F('name','Board name'),F('concept','Group concept',Object.values(CONCEPTS)),F('notes','Board notes','area')],s.values,true));repeats(grid,missionFields,'Mission');}
@@ -182,9 +217,9 @@ function download(name,x){const url=URL.createObjectURL(new Blob([JSON.stringify
 function backup(list){return {format:'coriolis-sheets-backup/1',saved:new Date().toISOString(),sheets:list};}
 function readFile(callback){const input=$('#file');input.value='';input.onchange=async()=>{const f=input.files[0];if(!f)return;if(f.size>5*1024*1024)return status('Choose a JSON file smaller than 5 MB.');try{callback(JSON.parse(await f.text()));}catch(e){status(e.message||'Could not read that JSON file.');}};input.click();}
 function updateDataStatus(){const relevant=['system','mission'].includes(type),prefix=type==='system'?'w.':type==='mission'?'task.':null;$('#generate').disabled=!relevant||!data||!Object.keys(data.tables).some(k=>k.startsWith(prefix));$('#data-status').textContent=data?`${data.name} · ${Object.keys(data.tables).length} tables · ${dataSource}.`:'No ledger filed. Import one to generate missions and systems.';$('#generate').textContent=relevant?'Fill empty '+(type==='system'?'bodies':'missions'):'Choose System or Mission';}
-$('#new').onclick=()=>{const s=newSheet(type);sheets.push(s);active=s.id;persist();render();};
-$('#duplicate').onclick=()=>{const s=structuredClone(current());s.id=crypto.randomUUID();s.values.name=title(s)+' (copy)';sheets.push(s);active=s.id;persist();render();};
-$('#library').onchange=e=>{active=e.target.value;persist();render();};
+$('#new').onclick=()=>{leaveWeb();const s=newSheet(type);sheets.push(s);active=s.id;persist();render();};
+$('#duplicate').onclick=()=>{leaveWeb();const s=structuredClone(current());s.id=crypto.randomUUID();s.values.name=title(s)+' (copy)';sheets.push(s);active=s.id;persist();render();};
+$('#library').onchange=e=>{leaveWeb();active=e.target.value;persist();render();};
 $('#export').onclick=()=>download('coriolis-sheet.json',backup([current()]));$('#backup').onclick=()=>download('coriolis-archive.json',backup(sheets));
 $('#restore').onclick=()=>readFile(x=>{const imported=validateArchive(x);if(sheets.length+imported.length>500)throw Error('Maximum 500 sheets per archive.');sheets.push(...imported);active=imported[0].id;type=imported[0].type;persist();render();status(`Imported ${imported.length} sheets. Existing sheets kept.`);});
 $('#delete').onclick=()=>$('#confirm').showModal();$('#confirm').addEventListener('close',()=>{if($('#confirm').returnValue!=='delete')return;sheets=sheets.filter(s=>s.id!==active);let next=sheets.find(s=>s.type===type);if(!next){next=newSheet(type);sheets.push(next);}active=next.id;persist();render();});

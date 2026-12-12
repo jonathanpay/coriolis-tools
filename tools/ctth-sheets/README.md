@@ -67,6 +67,16 @@ way the copy stays linked, so an edit here reaches the other tools and an edit t
 reaches this sheet. **Unlink** stops following an entry and leaves the campaign's
 own copy alone. **Back up campaign** downloads the whole campaign as JSON.
 
+**Links.** NPC and mission entries, and system and ship sheets, have a Links panel. A link
+is made by hand: pick a relation (a mission's employer, destination, who it involves and
+which ship; an NPC's home system, who they owe or know; and "related to" for anything
+else) and the entry it points at. A link reads from both ends, so the employer shows
+"employs on" the job. Icon Readings uses them as context.
+
+**The web** (the last tab above the sheet) lists everything in the campaign by kind with
+what each is tied to, flags jobs with no employer or destination, and opens Icon Readings
+on any of them. *Edit links* opens the same panel for any entry without finding its sheet.
+
 What the other tools read: an NPC entity carries the sheet's NPC fields plus the
 Icon spread as text, so a reading drawn in Icon Readings arrives in the NPC sheet's
 **Icon spread** field and a saved NPC appears here with **Draw a spread** beside it.

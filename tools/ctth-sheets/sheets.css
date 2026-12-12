@@ -138,3 +138,9 @@ tr{break-inside:avoid}.table-scroll{overflow:visible;break-inside:auto}table{tab
 .links .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .links select{max-width:100%}
 @media print{.links{display:none!important}}
+.web{display:grid;gap:14px}
+.web-card{border:1px solid var(--line-soft);padding:8px 10px;margin-top:8px}
+.web-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.web-head .mini{margin-left:auto;text-decoration:none;color:var(--teal)}
+.web-card details{margin-top:6px}
+.web-card summary{cursor:pointer;font-family:var(--font-data);font-size:.82rem;color:var(--muted)}

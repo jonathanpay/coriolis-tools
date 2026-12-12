@@ -47,9 +47,9 @@ the cloth, `rev` is the orientation, so a reversed card still counts for shadows
 echoes. Where canon gives the Icon more than one other face (`ASPECTS`), a reversed card's reading has *Looking for another face?*, listing the rest with short glosses; *Use this face* stores the choice as `face` on the card. A chosen face reads its `ASPECTS` gloss and no prompt, because reversed prompts are written for the card's suggested face. The reading's Reverse button flips an eligible card by hand. `rev` travels to
 the campaign, the Markdown copy and saved NPCs.
 
-## Three readings
+## Four readings
 
-The same deck reads three things. **Reading for** chooses which set of positions is
+The same deck reads four things. **Reading for** chooses which set of positions is
 used:
 
 | Target | Five cards | Three cards |
@@ -57,6 +57,7 @@ used:
 | An NPC | Serves, Surface, Want, Secret, Owed | Serves, Want, Secret |
 | A twist | The turn, The tell, The silence, The cost, The after | The turn, The tell, The cost |
 | The story | Opening, Pressure, Turn, Secret, Reckoning | Opening, Turn, Reckoning |
+| A place | The face, The strain, The hand, The secret, The draw | The face, The hand, The secret |
 
 Each position has its own question and a note on what to do with it, and the reading
 and the Markdown copy follow the target. The set Icon belongs to NPCs only; for a
@@ -71,6 +72,30 @@ the turn fair when it lands, the silence names who knew, the cost is what no fee
 covers, and the after is the state of things once it lands. Read it beside a job you
 have already rolled and take whichever card contradicts what you had. Spreads marked
 `mission` before this reading was renamed stay readable and open as a twist.
+
+**A place** reads a system or a port rather than a person: what it shows a visitor,
+what is wearing it down, who really decides, what it keeps from outsiders, and why
+anyone comes or cannot leave. It saves onto a campaign system and shows in that system
+sheet's *Icon reading* field.
+
+## Reading something that is already in the campaign
+
+Open Readings from the thing itself and it knows what it is reading. *Read the twist* on
+a Mission Board job (it sends the job first if need be), on a mission sheet or in the
+Sheets web; *Draw a spread* on an NPC; *Read this place* on a system. These open
+`?mission=`, `?npc=` and `?system=` with the entity's campaign id.
+
+Above the cloth, **what is being read** lists the entity's own fields and everything
+linked to it by hand: for a job, the employer (and the employer's set Icon), the
+destination, who is involved, the reward and the complications; for an NPC, where they
+are based, who they owe, what they employ people on; for a system, its star, bodies,
+who is based there and which jobs are headed for it. It is in the Markdown copy too.
+Link things in Coriolis Sheets to feed it.
+
+Saving a reading back **adds to** the entity: the job keeps its employer and reward, the
+NPC keeps their concept, and a twist or place lands in the entity's own reading field.
+The text in that field is yours to edit on the sheet; the drawn cards stay with it so
+the reading can be reopened. Redrawing replaces the text.
 
 ## Position prompts
 
