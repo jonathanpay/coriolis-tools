@@ -76,6 +76,9 @@ textarea{resize:vertical;min-height:70px}
 .note{font-size:var(--step--1);color:var(--muted);margin:6px 0 0}
 .small{font-size:var(--step--1)}
 .muted{color:var(--muted)}
+.ctx{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:6px 0 8px;font-size:var(--step--1)}
+.ctx dt{color:var(--muted);font-family:var(--font-data)}
+.ctx dd{margin:0;overflow-wrap:anywhere}
 .status{font-size:var(--step--1);color:var(--muted);min-height:1.2em;margin:6px 0 0}
 
 /* the cloth */
@@ -217,7 +220,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
     </div>
     <div class="card stack">
       <h2>The draw</h2>
-      <div class="field"><span>Reading for</span><div class="seg" id="target"><button type="button" data-v="npc">An NPC</button><button type="button" data-v="twist">A twist</button><button type="button" data-v="story">The story</button></div></div>
+      <div class="field"><span>Reading for</span><div class="seg" id="target"><button type="button" data-v="npc">An NPC</button><button type="button" data-v="twist">A twist</button><button type="button" data-v="story">The story</button><button type="button" data-v="system">A place</button></div></div>
       <div class="field"><span>Spread</span><div class="seg" id="size"><button type="button" data-v="5">Five cards</button><button type="button" data-v="3">Three cards</button></div></div>
       <div class="field"><span>Layout</span><div class="seg" id="layout"><button type="button" data-v="line">Line</button><button type="button" data-v="pent">Pentagon</button><button type="button" data-v="free">Free</button></div></div>
       <label class="check" id="sixth-wrap"><input type="checkbox" id="sixth"> A sixth card face down at the centre: the turning point</label>
@@ -238,6 +241,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
     </div>
   </aside>
   <div class="main">
+    <div class="card" id="context" hidden></div>
     <div class="cloth" id="cloth"><span class="cap" id="cloth-cap"></span><div id="spread"></div></div>
     <div class="card"><h2>The reading</h2><div class="readings" id="readings"></div></div>
   </div>
@@ -305,7 +309,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
 
       <h3>Twists and stories</h3>
       <p>This is not a mission generator. The books' own tables already build a job: employer, task, place, complication, reward. What they cannot roll is the thing that was not in the brief, so the deck reads that instead. Set <i>Reading for</i> to <b>A twist</b> and five cards answer: <b>The turn</b> (what changes the job's meaning), <b>The tell</b> (what was visible all along), <b>The silence</b> (who knew, and let it happen), <b>The cost</b> (what it takes that the fee does not cover) and <b>The after</b> (how things stand once it lands). Three cards cut it to the turn, the tell and the cost.</p>
-      <p>Use it beside a job you have already rolled and take whichever card contradicts what you had. <b>The story</b> reads a whole arc instead: Opening, Pressure, Turn, Secret, Reckoning.</p>
+      <p>Use it beside a job you have already rolled and take whichever card contradicts what you had. <b>The story</b> reads a whole arc instead: Opening, Pressure, Turn, Secret, Reckoning. <b>A place</b> reads a system or a port: the face, the strain, the hand, the secret and the draw.</p>
 
       <h3>Where the words come from</h3>
       <p>Each card carries a short gloss, and where one has been written, a prompt for the position it fell in. The prompt answers the question the position asks; the gloss stays underneath as colour. The prompts are being written a card at a time, so a position without one yet shows the gloss alone. When two cards share an Icon, a line under both says what the repetition means.</p>
@@ -326,13 +330,15 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
 </footer>
 
 <script src="/tools/ctth-campaign.js"></script>
+<script src="/tools/ctth-nav.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
 const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (attrs[k] == null || attrs[k] === false) continue; if (k === "text") e.textContent = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else if (k === "value") e.value = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
 const sv = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const sk = k => (window.CtthCampaign && window.CtthCampaign.scope ? window.CtthCampaign.scope(k) : k);
+const store = { get(k, d){ try { const v = localStorage.getItem(sk(k)); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v){ try { localStorage.setItem(sk(k), JSON.stringify(v)); } catch {} } };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- the deck: card titles as printed on the Icon deck (63 is "Person of Influence" and 66 is "Djinn", with no article), glosses my own ---------- */
@@ -404,6 +410,13 @@ const POS_TURN = [
   { k:"cost", n:"The cost", q:"What it takes that the fee does not cover", use:"What the crew pays in something other than birr" },
   { k:"after", n:"The after", q:"How things stand once it lands", use:"The state of the port, the patron or the crew" }
 ];
+const POS_PLACE = [
+  { k:"face", n:"The face", q:"What the place shows a visitor", use:"The first impression at the docks or the gate" },
+  { k:"strain", n:"The strain", q:"What is wearing it down", use:"The slow trouble under the day's business" },
+  { k:"hand", n:"The hand", q:"Who really decides here", use:"The faction, family or Icon behind the counter" },
+  { k:"secret", n:"The secret", q:"What it keeps from outsiders", use:"What a crew finds out by staying too long" },
+  { k:"draw", n:"The draw", q:"Why anyone comes, or cannot leave", use:"The hook for a crew passing through" }
+];
 const POS_STORY = [
   { k:"opening", n:"Opening", q:"Where the story starts", use:"The scene the crew walks into" },
   { k:"pressure", n:"Pressure", q:"What is closing in", use:"The cost of waiting" },
@@ -415,6 +428,7 @@ const POS_STORY = [
 const SETS = {
   npc:{ five:POS5, three:[0, 2, 3], nom:"An NPC", label:"NPC", none:"Unnamed NPC", idea:"Rafiq the chandler" },
   twist:{ five:POS_TURN, three:[0, 1, 3], nom:"A twist", label:"Twist", none:"Untitled twist", idea:"What the Ibis was carrying" },
+  system:{ five:POS_PLACE, three:[0, 2, 3], nom:"A place", label:"Place", none:"Unnamed place", idea:"Kua, the old docks" },
   story:{ five:POS_STORY, three:[0, 2, 4], nom:"The story", label:"Story", none:"Untitled story", idea:"The fall of the House of Bakr" }
 };
 const setFor = t => SETS[t] || SETS.npc;
@@ -651,7 +665,7 @@ function slot(i, P, rels, extra) {
 let dragMoved = false;
 function renderSpread() {
   const box = $("#spread"), P = posFor(S.size, S.target), rels = relations();
-  const origin = S.target === "npc" ? `born under ${ICONS[S.setIcon].n}` : S.target === "twist" ? "a turn in the job" : "the shape of the story";
+  const origin = S.target === "npc" ? `born under ${ICONS[S.setIcon].n}` : S.target === "twist" ? "a turn in the job" : S.target === "system" ? "the face of the place" : "the shape of the story";
   $("#cloth-cap").textContent = S.cards.length
     ? `${S.name || setFor(S.target).nom} · ${origin} · ${S.size} cards, ${({ line:"in a line", pent:"on the pentagon", free:"laid freely" })[S.layout]}`
     : S.name ? `${S.name} · no cards drawn yet` : "Shuffle and draw to begin";
@@ -736,6 +750,8 @@ function renderReadings() {
 function markdown(x = S) {
   const P = posFor(x.size, x.target), t = setFor(x.target);
   const lines = [`## ${x.name || t.none}`, ""];
+  const ctx = x.campaignId ? contextFor(kindOfTarget(x.target), x.campaignId) : null;
+  if (ctx && ctx.rows.length) { lines.push("**What is being read**"); ctx.rows.forEach(([k, v]) => lines.push(`- ${k}: ${v}`)); lines.push(""); }
   if (t === SETS.npc) lines.push(`- **Set Icon:** ${ICONS[x.setIcon].n}`);
   x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, pr = promptOf(f, x.target, P[i].k, c.n);
     lines.push(`- **${P[i].n}:** ${k.iconName}, ${k.title} (${c.n})${f.tag}. ${f.gloss}`);
@@ -763,7 +779,7 @@ function plainReading(x = S) {
 
 /* ---------- the campaign: one record shared with Coriolis Sheets and the Mission Board ---------- */
 const CAMPAIGN = () => window.CtthCampaign || null;
-const CAMPAIGN_KINDS = ["npc", "mission", "story"];
+const CAMPAIGN_KINDS = ["npc", "mission", "story", "system"];
 
 function renderCampaign() {
   const CC = CAMPAIGN(), card = $("#campaign-card"), pick = $("#campaign-pick");
@@ -778,6 +794,66 @@ function renderCampaign() {
   if (keep && [...pick.options].some(o => o.value === keep)) pick.value = keep;
 }
 
+/* ---------- what is being read: the campaign entity and what is linked to it ---------- */
+const KIND_LABEL = { npc:"NPC", mission:"Job", system:"System", ship:"Ship", story:"Story", map:"Map" };
+const kindOfTarget = t => (t === "twist" ? "mission" : t === "story" ? "story" : t === "system" ? "system" : "npc");
+// The facts a reading can lean on, as [label, text] pairs, read from the entity and its links.
+function contextFor(kind, id) {
+  const CC = CAMPAIGN(); if (!CC || !id) return null;
+  const e = CC.get(kind, id); if (!e) return null;
+  const d = e.data || {}, rows = [], add = (k, v) => { if (v != null && String(v).trim() !== "") rows.push([k, String(v).trim()]); };
+  const links = CC.linksFor(kind, id);
+  const named = (rel, dir) => links.filter(l => l.rel === rel && l.dir === dir).map(l => l.entity.name || "Unnamed");
+  const label = l => `${l.entity.name || "Unnamed"} (${KIND_LABEL[l.other.kind] || l.other.kind})`;
+  if (kind === "mission") {
+    add("Group", d.concept);
+    add("Employer", named("employer", "out").join(", ") || d.employer);
+    add("The job", d.task || e.name);
+    add("Where", d.location);
+    add("Destination", named("destination", "out").join(", ") || d.destination);
+    add("Reward", d.reward);
+    add("Complications", (d.complications || "").split("\n").filter(Boolean).join("; "));
+    add("Involves", named("involves", "out").join(", "));
+    add("Ship", named("ship", "out").join(", "));
+    links.filter(l => l.rel === "employer" && l.dir === "out" && l.other.kind === "npc").forEach(l => {
+      const icon = l.entity.data && l.entity.data.icon; if (icon) add(`${l.entity.name || "Employer"}'s Icon`, icon);
+    });
+  } else if (kind === "npc") {
+    add("Concept", d.concept);
+    add("Set Icon", d.icon);
+    add("Appearance", d.appearance);
+    add("Based in", named("based-in", "out").join(", "));
+    add("Owes", named("owes", "out").join(", "));
+    add("Owed by", named("owes", "in").join(", "));
+    add("Knows", named("knows", "out").join(", "));
+    add("Employs on", named("employer", "in").join(", "));
+    add("Involved in", named("involves", "in").join(", "));
+  } else if (kind === "system") {
+    add("Star", d.star);
+    if (Array.isArray(d.bodies) && d.bodies.length) add("Bodies", d.bodies.map(b => b && b.name).filter(Boolean).join(", "));
+    add("Notes", d.notes);
+    add("Home of", named("based-in", "in").join(", "));
+    add("Destination of", named("destination", "in").join(", "));
+  } else {
+    add("Notes", d.notes);
+  }
+  const rest = links.filter(l => !["employer", "destination", "involves", "ship", "based-in", "owes", "knows"].includes(l.rel) || (l.rel === "employer" && l.dir === "in"));
+  const other = rest.filter(l => !(kind === "npc" && ["employer", "involves"].includes(l.rel)) && !(kind === "system" && l.dir === "in" && ["based-in", "destination"].includes(l.rel)));
+  if (other.length) add("Also linked", other.map(l => `${l.label.toLowerCase()} ${label(l)}`).join("; "));
+  return { kind, id, name: e.name || "", rows };
+}
+function renderContext() {
+  const box = $("#context"), c = contextFor(kindOfTarget(S.target), S.campaignId);
+  if (!c) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  box.replaceChildren(
+    h("p", { class:"eyebrow", text:`Reading ${KIND_LABEL[c.kind] === "Job" ? "the job" : KIND_LABEL[c.kind] === "NPC" ? "the NPC" : "the " + KIND_LABEL[c.kind].toLowerCase()}: ${c.name || "unnamed"}` }),
+    c.rows.length
+      ? h("dl", { class:"ctx" }, c.rows.map(([k, v]) => [h("dt", { text:k }), h("dd", { text:v })]).flat())
+      : h("p", { class:"note", text:"Nothing recorded on it yet. Fill it in on the sheets, or link it to what it touches, and it shows here." }),
+    h("p", { class:"note" }, "Read the cards against this. Edit what it is tied to in ", h("a", { href:"/tools/ctth-sheets/", text:"Coriolis Sheets" }), "."));
+}
+
 // Load a campaign entity into the page: its target, name, set Icon, id and its reading. Cards are left undrawn.
 function loadEntity(kind, id, quiet) {
   const CC = CAMPAIGN(); if (!CC) return false;
@@ -788,7 +864,7 @@ function loadEntity(kind, id, quiet) {
   const ic = ICONS.findIndex(x => x.n === ((e.data && e.data.icon) || ""));
   if (ic >= 0) S.setIcon = ic;
   S.cards = []; S.centre = null; S.free = {}; S.owedTo = ""; S.id = (typeof e.refs.isNpcId === "string" && e.refs.isNpcId) || uid();
-  loadedReading = (e.spread && e.spread.reading) || "";
+  loadedReading = (kind === "mission" && e.data && e.data.reading) || (e.spread && e.spread.reading) || "";
   save(); syncControls(); render();
   if (!quiet) $("#campaign-status").textContent = loadedReading
     ? `Loaded ${e.name || setFor(S.target).none}. Its saved reading is below; draw new cards to replace it.`
@@ -800,20 +876,25 @@ function sendToCampaign() {
   const CC = CAMPAIGN();
   if (!CC) { $("#draw-status").textContent = "The campaign store did not load. Reload the page and try again."; return; }
   if (!S.cards.length) { $("#draw-status").textContent = "Draw a spread first."; return; }
-  const kind = S.target === "twist" ? "mission" : S.target === "story" ? "story" : "npc";
+  const kind = kindOfTarget(S.target);
   const t = setFor(S.target);
   const name = (S.name || "").trim() || t.none;
   const reading = plainReading();
   const P = posFor(S.size, S.target);
   const cards = S.cards.map((c, i) => ({ position:P[i].n, card:c.n, up:!!c.up, ...(c.rev ? { rev:true } : {}) }));
   if (S.centre) cards.push({ position:"Turning point", card:S.centre.n, up:!!S.centre.up, ...(S.centre.rev ? { rev:true } : {}) });
-  const data = kind === "npc" ? { name, icon:ICONS[S.setIcon].n, concept:"", spread:reading } : { name, reading };
   const id = S.campaignId || CC.makeId(kind);
-  const e = CC.upsert(kind, { id, name, source:"icon-spreads", refs:{ isNpcId:S.id }, data, spread:{ target:S.target, cards, reading } });
+  // Add to what the entity already holds. A job keeps its employer, reward and the rest; an NPC keeps its concept.
+  const held = (S.campaignId && CC.get(kind, S.campaignId)) || null;
+  const mine = kind === "npc" ? { name, icon:ICONS[S.setIcon].n, spread:reading } : { name, reading };
+  const data = { ...(held ? held.data : {}), ...mine };
+  const e = CC.upsert(kind, { id, name, source:(held && held.source) || "icon-spreads", refs:{ isNpcId:S.id }, data, spread:{ target:S.target, cards, reading } });
   if (!e) { $("#draw-status").textContent = "The campaign did not take it. It may be full."; return; }
   S.campaignId = e.id; save(); renderCampaign();
   $("#draw-status").textContent = kind === "npc"
     ? `Sent ${name} to the campaign as an NPC. It will appear in the NPC sheet, with this reading as its Icon spread.`
+    : kind === "system"
+      ? `Sent ${name} to the campaign as a place. It shows in the Icon reading field of its system sheet.`
     : kind === "mission"
       ? `Sent ${name} to the campaign as a twist. It shows on a mission sheet's Icon reading field.`
       : `Sent ${name} to the campaign as a story.`;
@@ -867,14 +948,15 @@ function renderScans() {
 /* ---------- helpers ---------- */
 function copy(text, btn) { const done = () => { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = o; }, 1300); }; if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {}); }
 function download(name, text) { const a = h("a", { href:URL.createObjectURL(new Blob([text], { type:"application/json" })), download:name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
-function render() { renderSpread(); renderReadings(); }
+function render() { renderSpread(); renderReadings(); renderContext(); }
 function syncControls() {
   const t = setFor(S.target);
   $("#npc-name").value = S.name || ""; $("#npc-name").placeholder = t.idea; $("#set-icon").value = String(S.setIcon || 0); $("#sixth").checked = !!S.sixth;
-  $("#subject-h").textContent = S.target === "npc" ? "The NPC" : S.target === "twist" ? "The twist" : "The story";
+  $("#subject-h").textContent = S.target === "npc" ? "The NPC" : S.target === "twist" ? "The twist" : S.target === "system" ? "The place" : "The story";
   $("#set-icon-wrap").hidden = t !== SETS.npc;
   $("#subject-note").textContent = t === SETS.npc ? "The set Icon never changes. The cards are prompts for this story."
     : S.target === "twist" ? "The cards read the turn: what it changes, what was visible, who knew, what it costs, and what is left."
+    : S.target === "system" ? "The cards read a place: what it shows, what strains it, who holds it, what it hides, and what draws people in."
     : "The cards read the arc: how it opens, what closes in, where it turns, and what it comes to.";
   document.querySelectorAll("#target button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.target)));
   document.querySelectorAll("#size button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === S.size)));
@@ -947,7 +1029,7 @@ $("#use-scans").checked = useScans;
 $("#use-scans").addEventListener("change", e => { useScans = e.target.checked; store.set("is-use-scans", useScans); renderScans(); render(); });
 
 syncControls(); renderCampaign();
-if (CAMPAIGN()) CAMPAIGN().subscribe(() => renderCampaign());
+if (CAMPAIGN()) CAMPAIGN().subscribe(() => { renderCampaign(); renderContext(); });
 if (!deepLink()) render();
 fetch("./data/prompts.json").then(r => (r.ok ? r.json() : null)).then(x => {
   if (!x || x.format !== "ctth-readings-prompts/1") return;

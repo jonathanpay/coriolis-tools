@@ -15,12 +15,125 @@
 (function () {
   "use strict";
 
-  const KEY = "ctth-campaign-v1";
+  const BASE_KEY = "ctth-campaign-v1";
+  const INDEX_KEY = "ctth-campaigns-v1";
+  const INDEX_FORMAT = "ctth-campaigns/1";
   const FORMAT = "ctth-campaign/1";
+  const MAIN = "main"; // the campaign every browser already has; it keeps the original, unprefixed keys
+  const MAX_CAMPAIGNS = 24;
   const KINDS = ["npc", "mission", "system", "ship", "story", "map"];
   const MAX_ENTITIES = 400;
   const MAX_BYTES = 200000; // one entity's data, as JSON
   const WRITER = Math.random().toString(36).slice(2, 10);
+
+  /* ---- campaigns: more than one, one active ----
+   * A browser can hold several campaigns. The index lists them and names the active one.
+   * The first campaign ("main") keeps the keys the tools have always used, so nothing is
+   * migrated; every other campaign gets its own store key and a prefix on the keys that
+   * hold its state. A page works in the campaign that was active when it loaded, and
+   * switching reloads the page. Table data (your imported packs) and theme are about the
+   * books and the reader, not the campaign, so they are never prefixed. */
+  const SCOPED = /^(mb-(?!data$)|ctth-atlas-v1$|ctth-sheets-v1$|is-spread$|is-npcs$)/;
+
+  function cleanName(name, fallback) {
+    const n = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 80);
+    return n || fallback;
+  }
+  function newIndex() {
+    return { format: INDEX_FORMAT, active: MAIN, list: [{ id: MAIN, name: "Campaign 1", created: new Date().toISOString() }] };
+  }
+  function readIndex() {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(localStorage.getItem(INDEX_KEY) || "null");
+    } catch {
+      parsed = null;
+    }
+    const idx = newIndex();
+    if (!parsed || typeof parsed !== "object" || parsed.format !== INDEX_FORMAT || !Array.isArray(parsed.list)) return idx;
+    const seen = new Set();
+    const list = [];
+    for (const c of parsed.list.slice(0, MAX_CAMPAIGNS)) {
+      if (!c || typeof c !== "object" || !/^[a-z0-9-]{1,40}$/.test(String(c.id || "")) || seen.has(c.id)) continue;
+      seen.add(c.id);
+      list.push({ id: c.id, name: cleanName(c.name, c.id === MAIN ? "Campaign 1" : "Untitled campaign"), created: typeof c.created === "string" ? c.created : idx.list[0].created });
+    }
+    if (!seen.has(MAIN)) list.unshift(idx.list[0]);
+    idx.list = list;
+    idx.active = seen.has(parsed.active) || parsed.active === MAIN ? parsed.active : MAIN;
+    return idx;
+  }
+  function writeIndex(idx) {
+    try {
+      localStorage.setItem(INDEX_KEY, JSON.stringify(idx));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const storeKeyFor = id => (id === MAIN ? BASE_KEY : BASE_KEY + ":" + id);
+  const prefixFor = id => "c-" + id + "/";
+
+  // Fixed for the life of the page: the campaign that was active when it loaded.
+  const ACTIVE = readIndex().active;
+  const KEY = storeKeyFor(ACTIVE);
+
+  /* scope(key): the localStorage key a tool should use for a piece of campaign state. */
+  function scope(key) {
+    return ACTIVE === MAIN || !SCOPED.test(String(key)) ? String(key) : prefixFor(ACTIVE) + key;
+  }
+  function campaigns() {
+    return readIndex().list.map(c => ({ ...c, active: c.id === ACTIVE }));
+  }
+  function activeCampaign() {
+    const c = readIndex().list.find(x => x.id === ACTIVE);
+    return c ? { ...c, active: true } : { id: ACTIVE, name: "Campaign", active: true };
+  }
+  function createCampaign(name) {
+    const idx = readIndex();
+    if (idx.list.length >= MAX_CAMPAIGNS) return null;
+    let id;
+    do id = Math.random().toString(36).slice(2, 8);
+    while (idx.list.some(c => c.id === id));
+    const c = { id, name: cleanName(name, "Campaign " + (idx.list.length + 1)), created: new Date().toISOString() };
+    idx.list.push(c);
+    return writeIndex(idx) ? c : null;
+  }
+  function renameCampaign(id, name) {
+    const idx = readIndex();
+    const c = idx.list.find(x => x.id === id);
+    if (!c) return false;
+    c.name = cleanName(name, c.name);
+    return writeIndex(idx);
+  }
+  /* Marks a campaign active for pages that load from now on. The caller reloads. */
+  function setActive(id) {
+    const idx = readIndex();
+    if (!idx.list.some(c => c.id === id)) return false;
+    idx.active = id;
+    return writeIndex(idx);
+  }
+  /* Deletes a campaign and everything kept under its prefix. The first campaign cannot be
+   * deleted, and neither can the one open in this page: switch away first. */
+  function deleteCampaign(id) {
+    if (id === MAIN || id === ACTIVE) return false;
+    const idx = readIndex();
+    if (!idx.list.some(c => c.id === id)) return false;
+    try {
+      const doomed = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefixFor(id))) doomed.push(k);
+      }
+      doomed.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem(storeKeyFor(id));
+    } catch {
+      return false;
+    }
+    idx.list = idx.list.filter(c => c.id !== id);
+    if (idx.active === id) idx.active = MAIN;
+    return writeIndex(idx);
+  }
 
   const listeners = new Set();
 
@@ -110,7 +223,7 @@
         ? entity.spread.cards.slice(0, 12).map(c => ({ position: String((c && c.position) || ""), card: Number(c && c.card) || 0, up: c ? c.up !== false : true, ...(c && c.rev ? { rev: true } : {}) }))
         : [];
       spread = {
-        target: ["npc", "twist", "mission", "story"].includes(entity.spread.target) ? (entity.spread.target === "mission" ? "twist" : entity.spread.target) : "npc",
+        target: ["npc", "twist", "mission", "story", "system"].includes(entity.spread.target) ? (entity.spread.target === "mission" ? "twist" : entity.spread.target) : "npc",
         cards,
         reading: typeof entity.spread.reading === "string" ? entity.spread.reading.slice(0, 20000) : ""
       };
@@ -249,6 +362,52 @@
       .filter(l => l.entity);
   }
 
+
+  /* ---- what can be linked to what ----
+   * A link points from one entity to another with a relation. These are the relations
+   * the tools offer when you link by hand; the store itself accepts any relation word.
+   * `to` lists the kinds a relation may point at; `back` is how it reads from the other end. */
+  const ANY = ["npc", "mission", "system", "ship", "story", "map"];
+  const RELATIONS = {
+    mission: [
+      { rel: "employer", label: "Employer", back: "Employs on", to: ["npc"] },
+      { rel: "destination", label: "Destination", back: "Destination of", to: ["system"] },
+      { rel: "involves", label: "Involves", back: "Involved in", to: ["npc"] },
+      { rel: "ship", label: "Ship", back: "Flown on", to: ["ship"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    npc: [
+      { rel: "based-in", label: "Based in", back: "Home of", to: ["system"] },
+      { rel: "owes", label: "Owes", back: "Owed by", to: ["npc"] },
+      { rel: "knows", label: "Knows", back: "Known by", to: ["npc"] },
+      { rel: "crews", label: "Crews", back: "Crewed by", to: ["ship"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    ship: [
+      { rel: "based-in", label: "Based in", back: "Home of", to: ["system"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    system: [{ rel: "related", label: "Related to", back: "Related to", to: ANY }],
+    story: [{ rel: "about", label: "About", back: "Told in", to: ["mission", "npc", "system", "ship"] }, { rel: "related", label: "Related to", back: "Related to", to: ANY }],
+    map: [{ rel: "contains", label: "Contains", back: "On the map", to: ["system"] }]
+  };
+
+  function relationsFor(kind) {
+    return (RELATIONS[kind] || [{ rel: "related", label: "Related to", back: "Related to", to: ANY }]).map(r => ({ ...r, to: r.to.slice() }));
+  }
+
+  /* linksFor(kind, id): every link touching an entity, each read from that entity's side. */
+  function linksFor(kind, id) {
+    return linksOf(kind, id).map(l => {
+      const out = l.from.kind === kind && l.from.id === id;
+      const def = out
+        ? (RELATIONS[kind] || []).find(r => r.rel === l.rel)
+        : (RELATIONS[l.from.kind] || []).find(r => r.rel === l.rel);
+      const label = out ? (def ? def.label : l.rel) : def ? def.back : "Linked from " + l.rel;
+      return { rel: l.rel, label, dir: out ? "out" : "in", other: l.other, entity: l.entity, note: l.note || "", from: l.from, to: l.to };
+    });
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -325,7 +484,16 @@
 
   window.CtthCampaign = {
     KEY,
+    INDEX_KEY,
     FORMAT,
+    ACTIVE,
+    scope,
+    campaigns,
+    activeCampaign,
+    createCampaign,
+    renameCampaign,
+    setActive,
+    deleteCampaign,
     KINDS,
     WRITER,
     read,
@@ -340,6 +508,9 @@
     link,
     unlink,
     linksOf,
+    linksFor,
+    relationsFor,
+    RELATIONS,
     subscribe,
     saver,
     makeId,

@@ -9,7 +9,9 @@ const jar = new Map();
 globalThis.localStorage = {
   getItem: k => (jar.has(k) ? jar.get(k) : null),
   setItem: (k, v) => { if (String(v).length > 5e6) throw new Error('quota'); jar.set(k, String(v)); },
-  removeItem: k => jar.delete(k)
+  removeItem: k => jar.delete(k),
+  key: i => [...jar.keys()][i] ?? null,
+  get length() { return jar.size; }
 };
 const events = {};
 globalThis.window = {
@@ -147,4 +149,135 @@ test('the debounced saver coalesces keystrokes into one write per kind', async (
   await new Promise(r => setTimeout(r, 60));
   assert.equal(C.get('npc', 'npc-z').name, 'Raf');
   assert.equal(C.get('npc', 'npc-z').data.notes, 'abc');
+});
+
+/* ---- several campaigns ---- */
+/* The store fixes its campaign when the page loads, so each test loads a fresh copy of the script. */
+function load() {
+  const w = { addEventListener() {}, console };
+  const prev = globalThis.window;
+  globalThis.window = w;
+  new Function(source)();
+  globalThis.window = prev;
+  return w.CtthCampaign;
+}
+
+test('a first visit has one campaign, "main", on the original keys', () => {
+  jar.clear();
+  const c = load();
+  assert.equal(c.ACTIVE, 'main');
+  assert.equal(c.KEY, 'ctth-campaign-v1');
+  assert.deepEqual(c.campaigns().map(x => [x.id, x.name, x.active]), [['main', 'Campaign 1', true]]);
+  assert.equal(c.scope('mb-log'), 'mb-log');
+});
+
+test('another campaign gets its own store and prefixes only campaign state', () => {
+  jar.clear();
+  let c = load();
+  c.upsert('npc', { name: 'Rafiq', data: {} });
+  const second = c.createCampaign('The Algol run');
+  assert.ok(second && second.id !== 'main');
+  assert.ok(c.setActive(second.id));
+  c = load();
+  assert.equal(c.ACTIVE, second.id);
+  assert.equal(c.KEY, `ctth-campaign-v1:${second.id}`);
+  assert.equal(c.count(c.read()), 0, 'the new campaign starts empty');
+  assert.equal(c.scope('mb-log'), `c-${second.id}/mb-log`);
+  assert.equal(c.scope('ctth-atlas-v1'), `c-${second.id}/ctth-atlas-v1`);
+  assert.equal(c.scope('ctth-sheets-v1'), `c-${second.id}/ctth-sheets-v1`);
+  assert.equal(c.scope('is-npcs'), `c-${second.id}/is-npcs`);
+  for (const shared of ['mb-data', 'ctth-sheets-tables-v1', 'ctth-sheets-presets-v1', 'ctth-sheets-theme', 'is-use-scans']) {
+    assert.equal(c.scope(shared), shared, `${shared} is about the books or the reader, not the campaign`);
+  }
+  c.upsert('npc', { name: 'Someone else', data: {} });
+  assert.equal(c.all('npc').length, 1);
+  assert.ok(c.setActive('main'));
+  c = load();
+  assert.deepEqual(c.all('npc').map(n => n.name), ['Rafiq']);
+});
+
+test('renaming, switching to an unknown id, and a damaged index', () => {
+  jar.clear();
+  const c = load();
+  const other = c.createCampaign('  Two   words  ');
+  assert.equal(other.name, 'Two words');
+  assert.ok(c.renameCampaign(other.id, 'Renamed'));
+  assert.equal(c.campaigns().find(x => x.id === other.id).name, 'Renamed');
+  assert.equal(c.setActive('nope'), false);
+  jar.set('ctth-campaigns-v1', '{not json');
+  assert.equal(load().ACTIVE, 'main');
+  jar.set('ctth-campaigns-v1', JSON.stringify({ format: 'ctth-campaigns/1', active: 'ghost', list: [{ id: 'main', name: 'A' }] }));
+  assert.equal(load().ACTIVE, 'main', 'an active id that is not in the list falls back to main');
+});
+
+test('deleting a campaign removes its store and every key under its prefix, and spares the rest', () => {
+  jar.clear();
+  let c = load();
+  c.upsert('npc', { name: 'Keep', data: {} });
+  jar.set('mb-log', '["main log"]');
+  const doomed = c.createCampaign('Doomed');
+  c.setActive(doomed.id);
+  c = load();
+  c.upsert('npc', { name: 'Gone', data: {} });
+  jar.set(c.scope('mb-log'), '["doomed log"]');
+  jar.set('mb-data', '{"shared":true}');
+  assert.equal(c.deleteCampaign(doomed.id), false, 'the open campaign cannot be deleted');
+  c.setActive('main');
+  c = load();
+  assert.equal(c.deleteCampaign('main'), false, 'the first campaign cannot be deleted');
+  assert.ok(c.deleteCampaign(doomed.id));
+  assert.deepEqual([...jar.keys()].filter(k => k.includes(doomed.id) && k !== 'ctth-campaigns-v1'), []);
+  assert.equal(jar.get('mb-log'), '["main log"]');
+  assert.equal(jar.get('mb-data'), '{"shared":true}');
+  assert.deepEqual(c.all('npc').map(n => n.name), ['Keep']);
+  assert.equal(c.campaigns().length, 1);
+});
+
+/* ---- links ---- */
+test('a link is read from either end, with the label that fits that end', () => {
+  reset();
+  const job = C.upsert('mission', { name: 'Courier to Kua', data: {} });
+  const boss = C.upsert('npc', { name: 'Ashraf', data: {} });
+  const kua = C.upsert('system', { name: 'Kua', data: {} });
+  assert.ok(C.link({ kind: 'mission', id: job.id }, { kind: 'npc', id: boss.id }, 'employer'));
+  assert.ok(C.link({ kind: 'mission', id: job.id }, { kind: 'system', id: kua.id }, 'destination'));
+  const fromJob = C.linksFor('mission', job.id).map(l => [l.label, l.entity.name, l.dir]);
+  assert.deepEqual(fromJob.sort(), [['Destination', 'Kua', 'out'], ['Employer', 'Ashraf', 'out']]);
+  assert.deepEqual(C.linksFor('npc', boss.id).map(l => [l.label, l.entity.name, l.dir]), [['Employs on', 'Courier to Kua', 'in']]);
+  assert.deepEqual(C.linksFor('system', kua.id).map(l => [l.label, l.entity.name]), [['Destination of', 'Courier to Kua']]);
+});
+
+test('linking is idempotent, refuses missing entities, and unlinking and removal clean up', () => {
+  reset();
+  const a = C.upsert('npc', { name: 'A', data: {} });
+  const b = C.upsert('npc', { name: 'B', data: {} });
+  const A = { kind: 'npc', id: a.id }, B = { kind: 'npc', id: b.id };
+  assert.ok(C.link(A, B, 'owes'));
+  assert.ok(C.link(A, B, 'owes'));
+  assert.equal(C.read().links.length, 1);
+  assert.equal(C.link(A, { kind: 'npc', id: 'ghost' }, 'owes'), false);
+  assert.ok(C.unlink(A, B, 'owes'));
+  assert.equal(C.read().links.length, 0);
+  C.link(A, B, 'knows');
+  C.remove('npc', b.id);
+  assert.equal(C.read().links.length, 0, 'removing an entity takes its links with it');
+});
+
+test('relations offered by hand only point at kinds that make sense', () => {
+  const m = C.relationsFor('mission');
+  assert.deepEqual(m.find(r => r.rel === 'employer').to, ['npc']);
+  assert.deepEqual(m.find(r => r.rel === 'destination').to, ['system']);
+  assert.ok(C.relationsFor('unheard-of').some(r => r.rel === 'related'));
+  C.relationsFor('mission')[0].to.push('ship');
+  assert.deepEqual(C.relationsFor('mission')[0].to, ['npc'], 'callers get copies');
+});
+
+test('patching a mission keeps its twist when only the job fields change', () => {
+  reset();
+  const job = C.upsert('mission', { name: 'Job', data: { employer: 'Ashraf', reading: 'The client is the target.' }, spread: { target: 'twist', cards: [], reading: 'drawn' } });
+  C.patch('mission', job.id, { data: { employer: 'Someone else' } });
+  const now = C.get('mission', job.id);
+  assert.equal(now.data.employer, 'Someone else');
+  assert.equal(now.data.reading, 'The client is the target.');
+  assert.equal(now.spread.reading, 'drawn');
 });

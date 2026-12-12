@@ -31,6 +31,10 @@ Extracted from `jonathanpay/jonathanpay.github.io` in December 2026 with the his
 
 `tools/ctth-campaign.js` and `tools/ctgd-campaign.js` are the campaign stores — the tools for one game share a campaign through them. `tools/ctth-horizon.js` and `tools/ctgd-sphere.js` hold each game's map geometry.
 
+`tools/ctth-nav.js` draws the strip along the top of every Third Horizon page: the active campaign, a switcher, and links between the tools.
+
+**Campaigns.** A browser can hold several Third Horizon campaigns (`ctth-campaigns-v1` indexes them). The first keeps the original keys, so nothing was migrated. Any other gets its own store (`ctth-campaign-v1:<id>`) and a `c-<id>/` prefix on the state the tools keep (Mission Board and System log, board, voyage and worlds; Atlas maps; Sheets archive; saved readings). A tool asks `CtthCampaign.scope(key)` for the key to use. Imported table data, presets and theme are never prefixed. A page works in the campaign that was active when it loaded, and switching reloads it.
+
 The tools load these with absolute paths (`/tools/ctth-campaign.js`), so they must be served from `/tools/`, not from a subdirectory.
 
 ## Private data

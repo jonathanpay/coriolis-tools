@@ -135,6 +135,10 @@ Two hand-offs run from here:
   from the ship's own and fills the crew positions from its stations, and a note under the
   list gives the ship's hull and energy. Every other line stays yours to change.
 
+- **The twist.** "Read the twist" sends the job and opens Icon Readings on it in a new tab.
+  Updating a job afterwards refreshes the job's own fields and leaves what has been added to
+  it (the twist, notes written on the sheets) alone.
+
 Systems in the campaign also join this page's system lists, so a system drawn in the sheets,
 or a world saved in the System tool, can be a job's destination or a leg of the voyage.
 They are read only: nothing is written back to `mb-systems`, and your data file and
