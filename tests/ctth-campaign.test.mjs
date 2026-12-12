@@ -232,3 +232,52 @@ test('deleting a campaign removes its store and every key under its prefix, and 
   assert.deepEqual(c.all('npc').map(n => n.name), ['Keep']);
   assert.equal(c.campaigns().length, 1);
 });
+
+/* ---- links ---- */
+test('a link is read from either end, with the label that fits that end', () => {
+  reset();
+  const job = C.upsert('mission', { name: 'Courier to Kua', data: {} });
+  const boss = C.upsert('npc', { name: 'Ashraf', data: {} });
+  const kua = C.upsert('system', { name: 'Kua', data: {} });
+  assert.ok(C.link({ kind: 'mission', id: job.id }, { kind: 'npc', id: boss.id }, 'employer'));
+  assert.ok(C.link({ kind: 'mission', id: job.id }, { kind: 'system', id: kua.id }, 'destination'));
+  const fromJob = C.linksFor('mission', job.id).map(l => [l.label, l.entity.name, l.dir]);
+  assert.deepEqual(fromJob.sort(), [['Destination', 'Kua', 'out'], ['Employer', 'Ashraf', 'out']]);
+  assert.deepEqual(C.linksFor('npc', boss.id).map(l => [l.label, l.entity.name, l.dir]), [['Employs on', 'Courier to Kua', 'in']]);
+  assert.deepEqual(C.linksFor('system', kua.id).map(l => [l.label, l.entity.name]), [['Destination of', 'Courier to Kua']]);
+});
+
+test('linking is idempotent, refuses missing entities, and unlinking and removal clean up', () => {
+  reset();
+  const a = C.upsert('npc', { name: 'A', data: {} });
+  const b = C.upsert('npc', { name: 'B', data: {} });
+  const A = { kind: 'npc', id: a.id }, B = { kind: 'npc', id: b.id };
+  assert.ok(C.link(A, B, 'owes'));
+  assert.ok(C.link(A, B, 'owes'));
+  assert.equal(C.read().links.length, 1);
+  assert.equal(C.link(A, { kind: 'npc', id: 'ghost' }, 'owes'), false);
+  assert.ok(C.unlink(A, B, 'owes'));
+  assert.equal(C.read().links.length, 0);
+  C.link(A, B, 'knows');
+  C.remove('npc', b.id);
+  assert.equal(C.read().links.length, 0, 'removing an entity takes its links with it');
+});
+
+test('relations offered by hand only point at kinds that make sense', () => {
+  const m = C.relationsFor('mission');
+  assert.deepEqual(m.find(r => r.rel === 'employer').to, ['npc']);
+  assert.deepEqual(m.find(r => r.rel === 'destination').to, ['system']);
+  assert.ok(C.relationsFor('unheard-of').some(r => r.rel === 'related'));
+  C.relationsFor('mission')[0].to.push('ship');
+  assert.deepEqual(C.relationsFor('mission')[0].to, ['npc'], 'callers get copies');
+});
+
+test('patching a mission keeps its twist when only the job fields change', () => {
+  reset();
+  const job = C.upsert('mission', { name: 'Job', data: { employer: 'Ashraf', reading: 'The client is the target.' }, spread: { target: 'twist', cards: [], reading: 'drawn' } });
+  C.patch('mission', job.id, { data: { employer: 'Someone else' } });
+  const now = C.get('mission', job.id);
+  assert.equal(now.data.employer, 'Someone else');
+  assert.equal(now.data.reading, 'The client is the target.');
+  assert.equal(now.spread.reading, 'drawn');
+});

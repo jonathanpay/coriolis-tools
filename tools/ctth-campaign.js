@@ -362,6 +362,52 @@
       .filter(l => l.entity);
   }
 
+
+  /* ---- what can be linked to what ----
+   * A link points from one entity to another with a relation. These are the relations
+   * the tools offer when you link by hand; the store itself accepts any relation word.
+   * `to` lists the kinds a relation may point at; `back` is how it reads from the other end. */
+  const ANY = ["npc", "mission", "system", "ship", "story", "map"];
+  const RELATIONS = {
+    mission: [
+      { rel: "employer", label: "Employer", back: "Employs on", to: ["npc"] },
+      { rel: "destination", label: "Destination", back: "Destination of", to: ["system"] },
+      { rel: "involves", label: "Involves", back: "Involved in", to: ["npc"] },
+      { rel: "ship", label: "Ship", back: "Flown on", to: ["ship"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    npc: [
+      { rel: "based-in", label: "Based in", back: "Home of", to: ["system"] },
+      { rel: "owes", label: "Owes", back: "Owed by", to: ["npc"] },
+      { rel: "knows", label: "Knows", back: "Known by", to: ["npc"] },
+      { rel: "crews", label: "Crews", back: "Crewed by", to: ["ship"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    ship: [
+      { rel: "based-in", label: "Based in", back: "Home of", to: ["system"] },
+      { rel: "related", label: "Related to", back: "Related to", to: ANY }
+    ],
+    system: [{ rel: "related", label: "Related to", back: "Related to", to: ANY }],
+    story: [{ rel: "about", label: "About", back: "Told in", to: ["mission", "npc", "system", "ship"] }, { rel: "related", label: "Related to", back: "Related to", to: ANY }],
+    map: [{ rel: "contains", label: "Contains", back: "On the map", to: ["system"] }]
+  };
+
+  function relationsFor(kind) {
+    return (RELATIONS[kind] || [{ rel: "related", label: "Related to", back: "Related to", to: ANY }]).map(r => ({ ...r, to: r.to.slice() }));
+  }
+
+  /* linksFor(kind, id): every link touching an entity, each read from that entity's side. */
+  function linksFor(kind, id) {
+    return linksOf(kind, id).map(l => {
+      const out = l.from.kind === kind && l.from.id === id;
+      const def = out
+        ? (RELATIONS[kind] || []).find(r => r.rel === l.rel)
+        : (RELATIONS[l.from.kind] || []).find(r => r.rel === l.rel);
+      const label = out ? (def ? def.label : l.rel) : def ? def.back : "Linked from " + l.rel;
+      return { rel: l.rel, label, dir: out ? "out" : "in", other: l.other, entity: l.entity, note: l.note || "", from: l.from, to: l.to };
+    });
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -462,6 +508,9 @@
     link,
     unlink,
     linksOf,
+    linksFor,
+    relationsFor,
+    RELATIONS,
     subscribe,
     saver,
     makeId,

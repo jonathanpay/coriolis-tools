@@ -586,14 +586,19 @@ function campaignMissionData(m) {
     reading: ""
   };
 }
-function sendMissionToCampaign(m) {
+function sendMissionToCampaign(m, quiet) {
   const C = campaign();
-  if (!C) { say("board-status", "The campaign store is not loaded, so the job stays on the board. Reload the page to try again."); return; }
+  if (!C) { say("board-status", "The campaign store is not loaded, so the job stays on the board. Reload the page to try again."); return null; }
   const updating = !!m.cid;
-  const entity = C.upsert("mission", { id: m.cid || "mb-" + m.id, name: missionTitle(m), source: "mission-board", refs: { mbJobId: m.id }, data: campaignMissionData(m) });
-  if (!entity) { say("board-status", "The campaign refused that job: the store may be full."); return; }
+  // The board owns the job's own fields. Anything else on the mission (the twist, notes from the sheets) is kept.
+  const held = updating ? C.get("mission", m.cid) : null;
+  const fresh = campaignMissionData(m);
+  if (held) delete fresh.reading;
+  const entity = C.upsert("mission", { id: m.cid || "mb-" + m.id, name: missionTitle(m), source: (held && held.source) || "mission-board", refs: { mbJobId: m.id }, data: { ...(held ? held.data : {}), ...fresh } });
+  if (!entity) { say("board-status", "The campaign refused that job: the store may be full."); return null; }
   m.cid = entity.id; save("board"); renderBoard();
-  say("board-status", updating ? `Updated "${missionTitle(m)}" in the campaign.` : `Sent "${missionTitle(m)}" to the campaign. It shows as a mission in Coriolis Sheets.`);
+  if (!quiet) say("board-status", updating ? `Updated "${missionTitle(m)}" in the campaign.` : `Sent "${missionTitle(m)}" to the campaign. It shows as a mission in Coriolis Sheets.`);
+  return entity;
 }
 
 function renderMission(m, i) {
@@ -641,6 +646,7 @@ function renderMission(m, i) {
       h("button", { class:"mini", type:"button", text:"Copy", onclick:e => copy(missionMd(m), e.target) }),
       h("button", { class:"mini", type:"button", text:"Pass", onclick:() => { S.board = S.board.filter(x => x.id !== m.id); save("board"); renderBoard(); } }),
       h("button", { class:"mini", type:"button", text: m.cid ? "Update the campaign" : "Send to the campaign", onclick:() => sendMissionToCampaign(m) }),
+      h("button", { class:"mini", type:"button", text:"Read the twist", title:"Send the job to the campaign and open Icon Readings on it", onclick:() => { const e = sendMissionToCampaign(m, true); if (e) window.open("/tools/ctth-readings/?mission=" + encodeURIComponent(e.id), "_blank", "noopener"); } }),
       h("button", { class:"mini", type:"button", text:"Accept and plan the trip", onclick:() => accept(m) })));
   return card;
 }

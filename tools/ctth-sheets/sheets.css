@@ -130,3 +130,11 @@ tr{break-inside:avoid}.table-scroll{overflow:visible;break-inside:auto}table{tab
 .campaign-name{color:var(--line);font-weight:600;letter-spacing:.02em}
 .campaign-link a.mini{text-decoration:none;color:var(--teal)}
 @media print{.campaign-link{display:none!important}}
+.links{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line-soft);font-family:var(--font-data);font-size:.85rem}
+.links h4{margin:0 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.links .link-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px}
+.links .link-rel{color:var(--muted)}
+.links .link-kind{color:var(--muted);font-size:.78rem}
+.links .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.links select{max-width:100%}
+@media print{.links{display:none!important}}

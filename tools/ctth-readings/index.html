@@ -790,7 +790,7 @@ function loadEntity(kind, id, quiet) {
   const ic = ICONS.findIndex(x => x.n === ((e.data && e.data.icon) || ""));
   if (ic >= 0) S.setIcon = ic;
   S.cards = []; S.centre = null; S.free = {}; S.owedTo = ""; S.id = (typeof e.refs.isNpcId === "string" && e.refs.isNpcId) || uid();
-  loadedReading = (e.spread && e.spread.reading) || "";
+  loadedReading = (kind === "mission" && e.data && e.data.reading) || (e.spread && e.spread.reading) || "";
   save(); syncControls(); render();
   if (!quiet) $("#campaign-status").textContent = loadedReading
     ? `Loaded ${e.name || setFor(S.target).none}. Its saved reading is below; draw new cards to replace it.`
@@ -809,9 +809,12 @@ function sendToCampaign() {
   const P = posFor(S.size, S.target);
   const cards = S.cards.map((c, i) => ({ position:P[i].n, card:c.n, up:!!c.up, ...(c.rev ? { rev:true } : {}) }));
   if (S.centre) cards.push({ position:"Turning point", card:S.centre.n, up:!!S.centre.up, ...(S.centre.rev ? { rev:true } : {}) });
-  const data = kind === "npc" ? { name, icon:ICONS[S.setIcon].n, concept:"", spread:reading } : { name, reading };
   const id = S.campaignId || CC.makeId(kind);
-  const e = CC.upsert(kind, { id, name, source:"icon-spreads", refs:{ isNpcId:S.id }, data, spread:{ target:S.target, cards, reading } });
+  // Add to what the entity already holds. A job keeps its employer, reward and the rest; an NPC keeps its concept.
+  const held = (S.campaignId && CC.get(kind, S.campaignId)) || null;
+  const mine = kind === "npc" ? { name, icon:ICONS[S.setIcon].n, spread:reading } : { name, reading };
+  const data = { ...(held ? held.data : {}), ...mine };
+  const e = CC.upsert(kind, { id, name, source:(held && held.source) || "icon-spreads", refs:{ isNpcId:S.id }, data, spread:{ target:S.target, cards, reading } });
   if (!e) { $("#draw-status").textContent = "The campaign did not take it. It may be full."; return; }
   S.campaignId = e.id; save(); renderCampaign();
   $("#draw-status").textContent = kind === "npc"
