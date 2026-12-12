@@ -1,7 +1,7 @@
 {
   "format": "ctth-readings-prompts/1",
   "updated": "2026-12-12",
-  "note": "Prompts for a card in a position, keyed by the position's key and the card's number. A card with no prompt falls back to its gloss, so this fills in at whatever pace the writing goes. Relations are sentence templates with an {other} slot; shadow has self and other variants because direction matters. A reversed card reads from reversed, keyed the same way, and never falls back to the upright prompt: with no reversed prompt it shows its reversed gloss.",
+  "note": "Prompts for a card in a position, keyed by the position's key and the card's number. A card with no prompt falls back to its gloss, so this fills in at whatever pace the writing goes. Relations are sentence templates with an {other} slot; shadow has self and other variants because direction matters. A reversed card reads from reversed, keyed the same way, and never falls back to the upright prompt: with no reversed prompt it shows its reversed gloss. Reversed prompts are written for the card's suggested face; a face the reader picks instead shows its own gloss.",
   "positions": {
     "npc": [
       "serves",

@@ -44,7 +44,7 @@ Miser, 33 the Waba, 41 the Butcher, 45 the Ensnarer, 52 the Whisperer). A revers
 reads its reversed prompt from `reversed` in `data/prompts.json`, or its reversed gloss,
 and never the upright prompt. Each card carries `rev` beside `up`: `up` is face up on
 the cloth, `rev` is the orientation, so a reversed card still counts for shadows and
-echoes. The reading's Reverse button flips an eligible card by hand. `rev` travels to
+echoes. Where canon gives the Icon more than one other face (`ASPECTS`), a reversed card's reading has *Looking for another face?*, listing the rest with short glosses; *Use this face* stores the choice as `face` on the card. A chosen face reads its `ASPECTS` gloss and no prompt, because reversed prompts are written for the card's suggested face. The reading's Reverse button flips an eligible card by hand. `rev` travels to
 the campaign, the Markdown copy and saved NPCs.
 
 ## Three readings

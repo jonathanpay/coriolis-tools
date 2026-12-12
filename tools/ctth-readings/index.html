@@ -131,6 +131,10 @@ textarea{resize:vertical;min-height:70px}
 .reading .q{font-family:var(--font-data);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .reading .what b{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .reading .gloss{margin:2px 0 0}
+.reading .faces{margin:6px 0 0;font-size:var(--step--1)}
+.reading .faces summary{cursor:pointer;color:var(--accent);font-family:var(--font-data);letter-spacing:.04em}
+.reading .faces .face-alt{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin:6px 0 0}
+.reading .faces .face-alt p{margin:0}
 .reading .aspect{font-family:var(--font-data);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .reading .rel{margin:4px 0 0;font-size:var(--step--1);color:var(--accent)}
 .reading .ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
@@ -294,7 +298,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
       <p>For a quick NPC, draw three: Serves, Want and Secret. Read each card against its position, so Debt on the Surface is a reputation, and Debt as the Secret is a hold someone has over them.</p>
 
       <h3>Reversals</h3>
-      <p>Reversals are optional, and off until you choose how often under <i>The draw</i>. A card that comes up upside down shows another face of its Icon: one of the aspects the Church of the Icons cast out, though the docks still know them. The Merchant can come up as the Almsgiver or the Miser, the Deckhand as the Waba. A reversed card is the other face, not the bad one: the Almsgiver is kinder than the Merchant. It reads its own gloss and prompt, never the upright one. Only the cards whose other face has been written can come up reversed, and more are being added. A reversed card still shares its Icon with the cards around it, so it still makes shadows and echoes.</p>
+      <p>Reversals are optional, and off until you choose how often under <i>The draw</i>. A card that comes up upside down shows another face of its Icon: one of the aspects the Church of the Icons cast out, though the docks still know them. The Merchant can come up as the Almsgiver or the Miser, the Deckhand as the Waba. A reversed card is the other face, not the bad one: the Almsgiver is kinder than the Merchant. It reads its own gloss and prompt, never the upright one. Each reversed card suggests one face, but where the stories give its Icon more than one, <i>Looking for another face?</i> under the card lists the others, so you can take whichever fits the story you are building. Only the cards whose other face has been written can come up reversed, and more are being added. A reversed card still shares its Icon with the cards around it, so it still makes shadows and echoes.</p>
 
       <h3>Shadows and echoes</h3>
       <p>When two cards share an Icon, the later one is the shadow of the earlier: the NPC acts for that Icon openly and in secret at once. In a pentagon, a pair side by side stays a shadow; two places apart, it's an echo, and the Icon recurs in the story without being hidden. The pentagon also puts Owed beside Serves, so the favour comes back round. An optional sixth card, face down in the centre, is what the story turns on.</p>
@@ -356,6 +360,30 @@ const REVERSED = {
   45:{ aspect:"The Ensnarer", gloss:"The Ensnarer. Comes for the ones who will not take a risk, and makes standing still the worst bet in the port." },
   52:{ aspect:"The Whisperer", gloss:"The Whisperer. Knows your secrets without writing them down, and lets you wonder who else has heard." }
 };
+/* Every face canon gives each Icon besides its own, in the deck's Icon order. A reversed card
+   suggests one (its entry in REVERSED); the reading offers the others, so whoever is reading
+   can take the face that fits the story they are building. Short glosses, my own words. */
+const ASPECTS = [
+  [ { n:"The Blind", gloss:"The Blind. Judges without looking at who stands before them, and no face can buy a kinder sentence." },
+    { n:"The Warden", gloss:"The Warden. Keeps the gate between the living and the dead, and lets nobody through without a reckoning." },
+    { n:"The Martyr", gloss:"The Martyr. Takes the punishment meant for someone else, and lets the injustice speak for itself." } ],
+  [ { n:"The Musician", gloss:"The Musician. Plays for lust rather than love, and the whole room follows the tune." },
+    { n:"The Beast", gloss:"The Beast. The animal under the manners, prayed to in the forests as strength." } ],
+  [ { n:"The Almsgiver", gloss:"The Almsgiver. Gives to the poor and the planters, and the harvest remembers it." },
+    { n:"The Miser", gloss:"The Miser. Wants birr, stones, and power past any use for them, and never counts what it costs anyone else." } ],
+  [ { n:"The Waba", gloss:"The Waba, or the Fox. Dusty shelves, crooked accounts, and electronics that fail at the worst moment." } ],
+  [ { n:"The Lady of Tar", gloss:"The Lady of Tar. Pitch on the pyre: grief made quick and hot, so that it can be over." },
+    { n:"The Butcher", gloss:"The Butcher. Cuts and cuts until nothing is left but a ghost that cannot leave." } ],
+  [ { n:"The Trickster", gloss:"The Trickster. The laughing hyena, the monkey king: wins by breaking the rules everyone else keeps." },
+    { n:"The Ensnarer", gloss:"The Ensnarer. Comes for the cowardly and the weak, the ones too frightened to bet." } ],
+  [ { n:"The Whisperer", gloss:"The Whisperer. Knows every secret, and decides who else should hear it." },
+    { n:"The Seducer", gloss:"The Seducer. Says exactly what you want to hear, and drives people mad with it." },
+    { n:"The Guide of the Dead", gloss:"The Guide of the Dead. Comes as a flock of sparrows, and walks the ghost to the Judge." } ],
+  [ { n:"The Star Singer", gloss:"The Star Singer. Holds the world steady with song and story, and gives away what they know." },
+    { n:"The Demiurge", gloss:"The Demiurge. Builder of the portals, in the story where there never were any Portal Builders." },
+    { n:"The Spider", gloss:"The Spider. Holds the web of starways, and waits for reckless crews in the dark between portals." } ],
+  [ { n:"The Shadow", gloss:"The Shadow. Lures the soul out into the dark between the stars, and sends it back mad, if at all." } ]
+];
 const NUMS = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) NUMS.push(a * 10 + b);
 const CARD = {}; NUMS.forEach((num, i) => { const ic = Math.floor(i / 4); CARD[num] = { num, icon:ic, iconName:ICONS[ic].n, title:ICONS[ic].cards[i % 4][0], gloss:ICONS[ic].cards[i % 4][1], col:i % 4, rev:REVERSED[num] || null }; });
 
@@ -512,7 +540,7 @@ const faceArt = num => useScans && SCANS[num] ? h("img", { src:SCANS[num], alt:`
 const backArt = () => useScans && SCANS.back ? h("img", { src:SCANS.back, alt:"Card back" }) : cardBack();
 function tcard(num, up, onclick, extraClass = "", rev = false) {
   const r = rev && CARD[num].rev;
-  const b = h(onclick ? "button" : "div", { class:`tcard${up ? " up" : ""}${r ? " rev" : ""} ${extraClass}`, type:onclick ? "button" : null, "aria-label": up ? `${num}, ${CARD[num].iconName}: ${CARD[num].title}${r ? `, reversed: ${r.aspect}` : ""}` : "Face-down card, turn it over", onclick },
+  const b = h(onclick ? "button" : "div", { class:`tcard${up ? " up" : ""}${r ? " rev" : ""} ${extraClass}`, type:onclick ? "button" : null, "aria-label": up ? `${num}, ${CARD[num].iconName}: ${CARD[num].title}${r ? ", reversed" : ""}` : "Face-down card, turn it over", onclick },
     h("div", { class:"inner" }, h("div", { class:"back" }, backArt()), h("div", { class:"face" }, faceArt(num))));
   return b;
 }
@@ -567,7 +595,16 @@ let PROMPTS = { prompts:{}, relations:{} };
    reversed gloss alone. */
 const promptFor = (target, k, n, rev = false) => { const t = PROMPTS[rev ? "reversed" : "prompts"] && PROMPTS[rev ? "reversed" : "prompts"][target]; const set = t && t[k]; return (set && set[String(n)]) || ""; };
 // What a card shows as it lies: its own gloss upright, its other face's when reversed.
-const faceOf = c => { const k = CARD[c.n], r = c.rev ? k.rev : null; return { k, rev:!!r, aspect:r ? r.aspect : "", gloss:r ? r.gloss : k.gloss, tag:r ? `, reversed: ${r.aspect}` : "" }; };
+// A reversed card shows its suggested face unless the reader has chosen another (c.face). The
+// suggested face reads the card's own reversed gloss and prompt; a chosen face reads its gloss
+// from ASPECTS and no prompt, since the prompts were written for the suggested face.
+const faceOf = c => {
+  const k = CARD[c.n], r = c.rev ? k.rev : null;
+  if (!r) return { k, rev:false, own:true, aspect:"", gloss:k.gloss, tag:"" };
+  const alt = c.face && c.face !== r.aspect ? ASPECTS[k.icon].find(a => a.n === c.face) : null;
+  return { k, rev:true, own:!alt, aspect:alt ? alt.n : r.aspect, gloss:alt ? alt.gloss : r.gloss, tag:`, reversed: ${alt ? alt.n : r.aspect}` };
+};
+const promptOf = (f, target, k, n) => (f.own ? promptFor(target, k, n, f.rev) : "");
 const relTemplate = (kind, side) => { const v = PROMPTS.relations && PROMPTS.relations[kind]; if (!v) return ""; return typeof v === "string" ? v : (v[side] || ""); };
 function relNote(i, rels, P) {
   return rels.filter(r => r.i === i || r.j === i).map(r => {
@@ -683,20 +720,24 @@ function renderReadings() {
       h("div", {}, h("div", { class:"q", text:`${pos.n} · ${pos.q}` }),
         c.up ? h("div", { class:"what" }, h("b", { text:`${card.iconName}: ${card.title}` }), h("span", { class:"muted small", text:` · ${c.n}` }),
           f.rev ? h("div", { class:"aspect", text:`Reversed: ${f.aspect}` }) : null,
-          (pr => pr ? h("p", { class:"prompt", text:pr }) : null)(promptFor(i < 0 ? "turning" : S.target, i < 0 ? "centre" : pos.k, c.n, f.rev)),
+          (pr => pr ? h("p", { class:"prompt", text:pr }) : null)(promptOf(f, i < 0 ? "turning" : S.target, i < 0 ? "centre" : pos.k, c.n)),
           h("p", { class:"gloss", text:f.gloss }),
+          f.rev && ASPECTS[card.icon].length > 1 ? h("details", { class:"faces" }, h("summary", { text:"Looking for another face?" }),
+            h("p", { class:"small muted", text:`The card suggests ${f.own ? "this face" : card.rev.aspect}. ${card.iconName} has others in the stories; take whichever fits what you are building.` }),
+            ASPECTS[card.icon].filter(a => a.n !== f.aspect).map(a => h("div", { class:"face-alt" }, h("p", { class:"gl", text:a.n === card.rev.aspect ? `${a.gloss} (Suggested by the card.)` : a.gloss }),
+              h("button", { class:"mini", type:"button", text:"Use this face", onclick:() => { if (a.n === card.rev.aspect) delete c.face; else c.face = a.n; save(); render(); } })))) : null,
           h("p", { class:"note", text:`Use it for: ${pos.use}.${pos.k === "serves" && card.icon !== S.setIcon ? ` Born under ${ICONS[S.setIcon].n} but serving ${card.iconName} here: that tension is part of the story.` : ""}` }),
           i >= 0 ? relNote(i, rels, P).map(t => h("p", { class:"rel", text:t })) : null, owedSel)
         : h("p", { class:"small muted", text:"Face down. Turn it over on the cloth, or here." })),
       h("div", { class:"ctl" }, i >= 0 ? h("button", { class:"mini", type:"button", text:"Redraw", onclick:() => redrawOne(i) }) : null,
-        card.rev && c.up ? h("button", { class:"mini", type:"button", text:c.rev ? "Turn upright" : "Reverse", "aria-pressed":String(!!c.rev), onclick:() => { c.rev = !c.rev; save(); render(); } }) : null, pick)));
+        card.rev && c.up ? h("button", { class:"mini", type:"button", text:c.rev ? "Turn upright" : "Reverse", "aria-pressed":String(!!c.rev), onclick:() => { c.rev = !c.rev; delete c.face; save(); render(); } }) : null, pick)));
   });
 }
 function markdown(x = S) {
   const P = posFor(x.size, x.target), t = setFor(x.target);
   const lines = [`## ${x.name || t.none}`, ""];
   if (t === SETS.npc) lines.push(`- **Set Icon:** ${ICONS[x.setIcon].n}`);
-  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, pr = promptFor(x.target, P[i].k, c.n, f.rev);
+  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, pr = promptOf(f, x.target, P[i].k, c.n);
     lines.push(`- **${P[i].n}:** ${k.iconName}, ${k.title} (${c.n})${f.tag}. ${f.gloss}`);
     if (pr) lines.push(`  *${pr}*`); });
   if (x.centre) { const f = faceOf(x.centre), k = f.k; lines.push(`- **Turning point:** ${k.iconName}, ${k.title} (${x.centre.n})${f.tag}`); }
@@ -710,7 +751,7 @@ function plainReading(x = S) {
   const P = posFor(x.size, x.target), t = setFor(x.target), out = [`${t.label}: ${x.name || t.none}`];
   if (t === SETS.npc) out.push(`Set Icon: ${ICONS[x.setIcon].n}.`);
   out.push("");
-  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, p = P[i], pr = promptFor(x.target, p.k, c.n, f.rev);
+  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, p = P[i], pr = promptOf(f, x.target, p.k, c.n);
     out.push(`${p.n}: ${k.iconName}, ${k.title} (${c.n})${f.tag}. ${p.q}.`);
     if (pr) out.push(pr);
     out.push(f.gloss, ""); });
@@ -795,7 +836,8 @@ function renderDeck() {
     box.append(h("div", { class:"icongroup" }, head,
       h("div", { class:"fourcards" }, four.map(n => h("figure", {}, tcard(n, true), h("figcaption", { text:`${n} ${CARD[n].title}` })))),
       four.map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}. ` }), CARD[n].gloss)),
-      four.filter(n => CARD[n].rev).map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}, reversed. ` }), CARD[n].rev.gloss))));
+      four.filter(n => CARD[n].rev).map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}, reversed. ` }), CARD[n].rev.gloss)),
+      h("p", { class:"gl" }, h("b", { text:"Other faces. " }), ASPECTS[k].map(a => a.n).join(", ") + ".")));
   });
 }
 function renderNpcs() {
