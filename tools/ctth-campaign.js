@@ -107,7 +107,7 @@
     let spread = null;
     if (entity.spread && typeof entity.spread === "object") {
       const cards = Array.isArray(entity.spread.cards)
-        ? entity.spread.cards.slice(0, 12).map(c => ({ position: String((c && c.position) || ""), card: Number(c && c.card) || 0, up: c ? c.up !== false : true }))
+        ? entity.spread.cards.slice(0, 12).map(c => ({ position: String((c && c.position) || ""), card: Number(c && c.card) || 0, up: c ? c.up !== false : true, ...(c && c.rev ? { rev: true } : {}) }))
         : [];
       spread = {
         target: ["npc", "twist", "mission", "story"].includes(entity.spread.target) ? (entity.spread.target === "mission" ? "twist" : entity.spread.target) : "npc",

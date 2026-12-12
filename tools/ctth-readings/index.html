@@ -119,6 +119,8 @@ textarea{resize:vertical;min-height:70px}
 .tcard .face{transform:rotateY(180deg)}
 .tcard svg,.tcard img{display:block;width:100%;height:100%;object-fit:cover}
 .tcard.hl .face{box-shadow:0 0 0 2px #ffcf73,0 0 16px rgba(255,190,90,.7)}
+/* A reversed card lies upside down on the cloth: the art turns, the flip does not. */
+.tcard.rev .face svg,.tcard.rev .face img{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}}
 
 /* readings */
@@ -129,6 +131,7 @@ textarea{resize:vertical;min-height:70px}
 .reading .q{font-family:var(--font-data);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .reading .what b{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .reading .gloss{margin:2px 0 0}
+.reading .aspect{font-family:var(--font-data);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .reading .rel{margin:4px 0 0;font-size:var(--step--1);color:var(--accent)}
 .reading .ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .reading .ctl select{width:auto;max-width:12em;font-size:var(--step--1);padding:2px 4px}
@@ -215,6 +218,8 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
       <div class="field"><span>Layout</span><div class="seg" id="layout"><button type="button" data-v="line">Line</button><button type="button" data-v="pent">Pentagon</button><button type="button" data-v="free">Free</button></div></div>
       <label class="check" id="sixth-wrap"><input type="checkbox" id="sixth"> A sixth card face down at the centre: the turning point</label>
       <label class="check"><input type="checkbox" id="facedown" checked> Deal face down, turn one at a time</label>
+      <label class="field"><span>Reversals</span><select id="reversals"><option value="0">None</option><option value="6">One card in six</option><option value="4">One card in four</option><option value="2">One card in two</option></select></label>
+      <p class="note" id="reversals-note">A reversed card shows another face of its Icon. Only the cards whose other face has been written can come up reversed.</p>
       <div class="row"><button class="btn primary" type="button" id="draw">Shuffle and draw</button><button class="btn quiet" type="button" id="turn-all">Turn all</button></div>
       <div class="row"><button class="btn" type="button" id="save-npc">Save to NPCs</button><button class="btn" type="button" id="send-campaign">Send to the campaign</button></div>
       <div class="row"><button class="mini" type="button" id="copy">Copy as Markdown</button></div>
@@ -286,7 +291,10 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
         <li><b>Secret:</b> what they're hiding. Your complication.</li>
         <li><b>Owed:</b> who they owe, or who owes them. A favour, and a thread to another NPC.</li>
       </ul>
-      <p>For a quick NPC, draw three: Serves, Want and Secret. Read each card against its position, so Debt on the Surface is a reputation, and Debt as the Secret is a hold someone has over them. The deck has no reversals, so neither does the reading.</p>
+      <p>For a quick NPC, draw three: Serves, Want and Secret. Read each card against its position, so Debt on the Surface is a reputation, and Debt as the Secret is a hold someone has over them.</p>
+
+      <h3>Reversals</h3>
+      <p>Reversals are optional, and off until you choose how often under <i>The draw</i>. A card that comes up upside down shows another face of its Icon: one of the aspects the Church of the Icons cast out, though the docks still know them. The Merchant can come up as the Almsgiver or the Miser, the Deckhand as the Waba. A reversed card is the other face, not the bad one: the Almsgiver is kinder than the Merchant. It reads its own gloss and prompt, never the upright one. Only the cards whose other face has been written can come up reversed, and more are being added. A reversed card still shares its Icon with the cards around it, so it still makes shadows and echoes.</p>
 
       <h3>Shadows and echoes</h3>
       <p>When two cards share an Icon, the later one is the shadow of the earlier: the NPC acts for that Icon openly and in secret at once. In a pentagon, a pair side by side stays a shadow; two places apart, it's an echo, and the Icon recurs in the story without being hidden. The pentagon also puts Owed beside Serves, so the favour comes back round. An optional sixth card, face down in the centre, is what the story turns on.</p>
@@ -335,8 +343,21 @@ const ICONS = [
   { n:"The Traveler", cards:[["Forest","Rooted in a place. Knows the paths others do not see."],["Sea","Restless, always moving, and easier to find on the water."],["Desert","Patient, plain, and aware of how far the next well is."],["Mountain","Keeps to the high ground. Hard to move, and hard to reach."]] },
   { n:"The Faceless", cards:[["Person of Influence","Someone others owe, and who collects."],["An Artifact","Holds an object of power, and says little about it."],["Misfortune","Carries bad luck, and the people nearby feel it."],["Djinn","Has dealings with the spirits, and does not explain them."]] }
 ];
+/* ---------- the other faces: a reversed card shows one of its Icon's other aspects ----------
+   The Church of the Icons cast these faces out; the docks never stopped praying to them. They are
+   assigned card by card, so an Icon with three aspects can spread them over its four cards and an
+   Icon with one repeats it. A reversed face is the other face, not the bad one: the Almsgiver is
+   kinder than the Merchant. Only the cards written so far can come up reversed. Glosses my own. */
+const REVERSED = {
+  24:{ aspect:"The Almsgiver", gloss:"The Almsgiver. Gives birr away where it is needed, and is owed more goodwill than any bank could hold." },
+  26:{ aspect:"The Miser", gloss:"The Miser. Hoards birr, stones, and people, and will not part with any of them at any price." },
+  33:{ aspect:"The Waba", gloss:"The Waba, or the Fox. Spoils the well-run ship and the tidy shop, and is somehow never there when it happens." },
+  41:{ aspect:"The Butcher", gloss:"The Butcher. Has cut away everything the dead left behind except the ghost, which they will not let go." },
+  45:{ aspect:"The Ensnarer", gloss:"The Ensnarer. Comes for the ones who will not take a risk, and makes standing still the worst bet in the port." },
+  52:{ aspect:"The Whisperer", gloss:"The Whisperer. Knows your secrets without writing them down, and lets you wonder who else has heard." }
+};
 const NUMS = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) NUMS.push(a * 10 + b);
-const CARD = {}; NUMS.forEach((num, i) => { const ic = Math.floor(i / 4); CARD[num] = { num, icon:ic, iconName:ICONS[ic].n, title:ICONS[ic].cards[i % 4][0], gloss:ICONS[ic].cards[i % 4][1], col:i % 4 }; });
+const CARD = {}; NUMS.forEach((num, i) => { const ic = Math.floor(i / 4); CARD[num] = { num, icon:ic, iconName:ICONS[ic].n, title:ICONS[ic].cards[i % 4][0], gloss:ICONS[ic].cards[i % 4][1], col:i % 4, rev:REVERSED[num] || null }; });
 
 const POS5 = [
   { k:"serves", n:"Serves", q:"Which Icon they act for in this story", use:"A narrative prompt, not their set Icon" },
@@ -489,8 +510,9 @@ async function putScan(key, blob) { const db = await idb(); return new Promise((
 async function clearScans() { const db = await idb(); return new Promise(res => { const tx = db.transaction("scans", "readwrite"); tx.objectStore("scans").clear(); tx.oncomplete = res; }); }
 const faceArt = num => useScans && SCANS[num] ? h("img", { src:SCANS[num], alt:`${num}, ${CARD[num].iconName}: ${CARD[num].title}` }) : cardFace(num);
 const backArt = () => useScans && SCANS.back ? h("img", { src:SCANS.back, alt:"Card back" }) : cardBack();
-function tcard(num, up, onclick, extraClass = "") {
-  const b = h(onclick ? "button" : "div", { class:`tcard${up ? " up" : ""} ${extraClass}`, type:onclick ? "button" : null, "aria-label": up ? `${num}, ${CARD[num].iconName}: ${CARD[num].title}` : "Face-down card, turn it over", onclick },
+function tcard(num, up, onclick, extraClass = "", rev = false) {
+  const r = rev && CARD[num].rev;
+  const b = h(onclick ? "button" : "div", { class:`tcard${up ? " up" : ""}${r ? " rev" : ""} ${extraClass}`, type:onclick ? "button" : null, "aria-label": up ? `${num}, ${CARD[num].iconName}: ${CARD[num].title}${r ? `, reversed: ${r.aspect}` : ""}` : "Face-down card, turn it over", onclick },
     h("div", { class:"inner" }, h("div", { class:"back" }, backArt()), h("div", { class:"face" }, faceArt(num))));
   return b;
 }
@@ -506,15 +528,19 @@ let loadedReading = "";                        // a reading brought in from the 
 const save = () => store.set("is-spread", S);
 const saveNpcs = () => store.set("is-npcs", NPCS);
 function shuffle() { const d = NUMS.slice(); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+/* Reversal is its own flag. `up` means face up on the cloth; `rev` means the card lies upside
+   down and shows its other face. A reversed card still counts for shadows and echoes. */
+let revOdds = +store.get("is-reversals", 0) || 0;
+const rollRev = n => !!(CARD[n].rev && revOdds && Math.random() < 1 / revOdds);
 function draw() {
   const d = shuffle(), down = $("#facedown").checked;
   loadedReading = "";
-  S.cards = posFor(S.size, S.target).map(() => ({ n:d.pop(), up:!down }));
-  S.centre = S.sixth && S.layout === "pent" ? { n:d.pop(), up:false } : null;
+  S.cards = posFor(S.size, S.target).map(() => { const n = d.pop(); return { n, up:!down, rev:rollRev(n) }; });
+  S.centre = S.sixth && S.layout === "pent" ? (n => ({ n, up:false, rev:rollRev(n) }))(d.pop()) : null;
   save(); render();
 }
 const inSpread = () => [...S.cards.map(c => c.n), ...(S.centre ? [S.centre.n] : [])];
-function redrawOne(i) { const used = new Set(inSpread()); const pool = NUMS.filter(n => !used.has(n)); S.cards[i] = { n:pool[Math.floor(Math.random() * pool.length)], up:true }; save(); render(); }
+function redrawOne(i) { const used = new Set(inSpread()); const pool = NUMS.filter(n => !used.has(n)); const n = pool[Math.floor(Math.random() * pool.length)]; S.cards[i] = { n, up:true, rev:rollRev(n) }; save(); render(); }
 
 /* Shadows and echoes. Two cards with the same Icon: the later position is the shadow of the earlier.
    On a pentagon, neighbours are a shadow and cards two places apart (a diagonal) are an echo.
@@ -536,7 +562,12 @@ const REL_TEXT = { shadow:"shadow", echo:"echo", pair:"pair across the spread" }
 /* Prompts for a card in a position live in data/prompts.json. A card without one falls back
    to its gloss, so the file can be filled in at whatever pace the writing goes. */
 let PROMPTS = { prompts:{}, relations:{} };
-const promptFor = (target, k, n) => { const t = PROMPTS.prompts && PROMPTS.prompts[target]; const set = t && t[k]; return (set && set[String(n)]) || ""; };
+/* A reversed card reads only its reversed prompt, never the upright one: the upright prompt was
+   written for the other face and can say the opposite. With no reversed prompt it shows its
+   reversed gloss alone. */
+const promptFor = (target, k, n, rev = false) => { const t = PROMPTS[rev ? "reversed" : "prompts"] && PROMPTS[rev ? "reversed" : "prompts"][target]; const set = t && t[k]; return (set && set[String(n)]) || ""; };
+// What a card shows as it lies: its own gloss upright, its other face's when reversed.
+const faceOf = c => { const k = CARD[c.n], r = c.rev ? k.rev : null; return { k, rev:!!r, aspect:r ? r.aspect : "", gloss:r ? r.gloss : k.gloss, tag:r ? `, reversed: ${r.aspect}` : "" }; };
 const relTemplate = (kind, side) => { const v = PROMPTS.relations && PROMPTS.relations[kind]; if (!v) return ""; return typeof v === "string" ? v : (v[side] || ""); };
 function relNote(i, rels, P) {
   return rels.filter(r => r.i === i || r.j === i).map(r => {
@@ -575,7 +606,7 @@ function slot(i, P, rels, extra) {
   const marks = rels.filter(r => r.j === i || (r.i === i && r.kind !== "shadow")).map(r => REL_TEXT[r.kind]);
   const el = h("div", { class:"slot", "data-i":i },
     h("div", { class:"pos", text:P[i].n }),
-    tcard(c.n, c.up, () => { if (S.layout === "free" && dragMoved) return; if (!c.up) { c.up = true; save(); render(); } }, hl ? "hl" : ""),
+    tcard(c.n, c.up, () => { if (S.layout === "free" && dragMoved) return; if (!c.up) { c.up = true; save(); render(); } }, hl ? "hl" : "", c.rev),
     h("div", { class:"mark", text:marks.join(" · ") }));
   if (extra) Object.assign(el.style, extra);
   return el;
@@ -599,7 +630,7 @@ function renderSpread() {
     box.className = "spread pent"; box.append(wheel(rels));
     S.cards.forEach((_, i) => { const [x, y] = PENT(i); box.append(slot(i, P, rels, { left:x + "%", top:y + "%" })); });
     if (S.centre) { const c = S.centre; box.append(h("div", { class:"slot", style:"left:50%;top:54%" }, h("div", { class:"pos", text:"Turning point" }),
-      tcard(c.n, c.up, () => { c.up = !c.up ? true : c.up; save(); render(); }), h("div", { class:"mark" }))); }
+      tcard(c.n, c.up, () => { c.up = !c.up ? true : c.up; save(); render(); }, "", c.rev), h("div", { class:"mark" }))); }
     return;
   }
   // free: drag the cards anywhere on the cloth
@@ -634,39 +665,41 @@ function renderReadings() {
   if (t === SETS.npc) box.append(h("p", { class:"small", style:"margin:0" }, h("b", { text:"Set Icon: " }), `${ICONS[S.setIcon].n}. `, h("span", { class:"muted", text:"The cards don't change it." })));
   const all = [...S.cards.map((c, i) => [c, P[i], i]), ...(S.centre ? [[S.centre, TURN, -1]] : [])];
   all.forEach(([c, pos, i]) => {
-    const card = CARD[c.n];
+    const card = CARD[c.n], f = faceOf(c);
     /* The deck is drawn without replacement, so a card already lying in another position is
        not offered by hand either. The current card stays selectable so the list still shows it. */
     const elsewhere = new Set([...S.cards.map((x, idx) => (idx === i ? null : x.n)).filter(v => v != null), ...(S.centre && i >= 0 ? [S.centre.n] : [])]);
     const pick = h("select", { "aria-label":`Choose the ${pos.n} card`, onchange:e => {
         const v = +e.target.value;
         if (!CARD[v] || (v !== c.n && elsewhere.has(v))) { e.target.value = String(c.n); return; }
-        if (i < 0) S.centre = { n:v, up:true }; else S.cards[i] = { n:v, up:true }; save(); render(); } },
+        if (i < 0) S.centre = { n:v, up:true, rev:false }; else S.cards[i] = { n:v, up:true, rev:false }; save(); render(); } },
       NUMS.filter(nm => nm === c.n || !elsewhere.has(nm))
         .map(nm => h("option", { value:String(nm), text:`${nm} ${CARD[nm].iconName.replace("The ", "")}: ${CARD[nm].title}` })));
     pick.value = String(c.n);
     const owedSel = pos.k === "owed" && c.up && NPCS.length ? h("label", { class:"field", style:"margin-top:6px" }, h("span", { text:"Linked NPC" }),
       h("select", { onchange:e => { S.owedTo = e.target.value; save(); } }, h("option", { value:"", text:"—" }), NPCS.filter(x => x.id !== S.id).map(x => h("option", { value:x.id, text:x.name || "Unnamed NPC", selected: S.owedTo === x.id ? "" : null })))) : null;
     box.append(h("div", { class:"reading" },
-      h("div", { class:"thumb" }, tcard(c.n, c.up, () => { c.up = true; save(); render(); })),
+      h("div", { class:"thumb" }, tcard(c.n, c.up, () => { c.up = true; save(); render(); }, "", c.rev)),
       h("div", {}, h("div", { class:"q", text:`${pos.n} · ${pos.q}` }),
         c.up ? h("div", { class:"what" }, h("b", { text:`${card.iconName}: ${card.title}` }), h("span", { class:"muted small", text:` · ${c.n}` }),
-          (pr => pr ? h("p", { class:"prompt", text:pr }) : null)(promptFor(i < 0 ? "turning" : S.target, i < 0 ? "centre" : pos.k, c.n)),
-          h("p", { class:"gloss", text:card.gloss }),
+          f.rev ? h("div", { class:"aspect", text:`Reversed: ${f.aspect}` }) : null,
+          (pr => pr ? h("p", { class:"prompt", text:pr }) : null)(promptFor(i < 0 ? "turning" : S.target, i < 0 ? "centre" : pos.k, c.n, f.rev)),
+          h("p", { class:"gloss", text:f.gloss }),
           h("p", { class:"note", text:`Use it for: ${pos.use}.${pos.k === "serves" && card.icon !== S.setIcon ? ` Born under ${ICONS[S.setIcon].n} but serving ${card.iconName} here: that tension is part of the story.` : ""}` }),
           i >= 0 ? relNote(i, rels, P).map(t => h("p", { class:"rel", text:t })) : null, owedSel)
         : h("p", { class:"small muted", text:"Face down. Turn it over on the cloth, or here." })),
-      h("div", { class:"ctl" }, i >= 0 ? h("button", { class:"mini", type:"button", text:"Redraw", onclick:() => redrawOne(i) }) : null, pick)));
+      h("div", { class:"ctl" }, i >= 0 ? h("button", { class:"mini", type:"button", text:"Redraw", onclick:() => redrawOne(i) }) : null,
+        card.rev && c.up ? h("button", { class:"mini", type:"button", text:c.rev ? "Turn upright" : "Reverse", "aria-pressed":String(!!c.rev), onclick:() => { c.rev = !c.rev; save(); render(); } }) : null, pick)));
   });
 }
 function markdown(x = S) {
   const P = posFor(x.size, x.target), t = setFor(x.target);
   const lines = [`## ${x.name || t.none}`, ""];
   if (t === SETS.npc) lines.push(`- **Set Icon:** ${ICONS[x.setIcon].n}`);
-  x.cards.forEach((c, i) => { const k = CARD[c.n], pr = promptFor(x.target, P[i].k, c.n);
-    lines.push(`- **${P[i].n}:** ${k.iconName}, ${k.title} (${c.n}). ${k.gloss}`);
+  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, pr = promptFor(x.target, P[i].k, c.n, f.rev);
+    lines.push(`- **${P[i].n}:** ${k.iconName}, ${k.title} (${c.n})${f.tag}. ${f.gloss}`);
     if (pr) lines.push(`  *${pr}*`); });
-  if (x.centre) { const k = CARD[x.centre.n]; lines.push(`- **Turning point:** ${k.iconName}, ${k.title} (${x.centre.n})`); }
+  if (x.centre) { const f = faceOf(x.centre), k = f.k; lines.push(`- **Turning point:** ${k.iconName}, ${k.title} (${x.centre.n})${f.tag}`); }
   relations(x).forEach(r => lines.push(`- *${REL_TEXT[r.kind][0].toUpperCase() + REL_TEXT[r.kind].slice(1)}:* ${P[r.i].n} and ${P[r.j].n}, both ${ICONS[r.icon].n}`));
   if (x.owedTo) { const o = NPCS.find(n => n.id === x.owedTo); if (o) lines.push(`- **Owed link:** ${o.name || "Unnamed NPC"}`); }
   if (x.notes) lines.push("", x.notes);
@@ -677,11 +710,11 @@ function plainReading(x = S) {
   const P = posFor(x.size, x.target), t = setFor(x.target), out = [`${t.label}: ${x.name || t.none}`];
   if (t === SETS.npc) out.push(`Set Icon: ${ICONS[x.setIcon].n}.`);
   out.push("");
-  x.cards.forEach((c, i) => { const k = CARD[c.n], p = P[i], pr = promptFor(x.target, p.k, c.n);
-    out.push(`${p.n}: ${k.iconName}, ${k.title} (${c.n}). ${p.q}.`);
+  x.cards.forEach((c, i) => { const f = faceOf(c), k = f.k, p = P[i], pr = promptFor(x.target, p.k, c.n, f.rev);
+    out.push(`${p.n}: ${k.iconName}, ${k.title} (${c.n})${f.tag}. ${p.q}.`);
     if (pr) out.push(pr);
-    out.push(k.gloss, ""); });
-  if (x.centre) { const k = CARD[x.centre.n]; out.push(`Turning point: ${k.iconName}, ${k.title} (${x.centre.n}).`, ""); }
+    out.push(f.gloss, ""); });
+  if (x.centre) { const f = faceOf(x.centre), k = f.k; out.push(`Turning point: ${k.iconName}, ${k.title} (${x.centre.n})${f.tag}.`, ""); }
   relations(x).forEach(r => out.push(`${REL_TEXT[r.kind][0].toUpperCase() + REL_TEXT[r.kind].slice(1)}: ${P[r.i].n} and ${P[r.j].n}, both ${ICONS[r.icon].n}.`));
   if (x.owedTo) { const o = NPCS.find(n => n.id === x.owedTo); if (o) out.push(`Owed link: ${o.name || "an unnamed NPC"}.`); }
   return out.join("\n").trim();
@@ -731,8 +764,8 @@ function sendToCampaign() {
   const name = (S.name || "").trim() || t.none;
   const reading = plainReading();
   const P = posFor(S.size, S.target);
-  const cards = S.cards.map((c, i) => ({ position:P[i].n, card:c.n, up:!!c.up }));
-  if (S.centre) cards.push({ position:"Turning point", card:S.centre.n, up:!!S.centre.up });
+  const cards = S.cards.map((c, i) => ({ position:P[i].n, card:c.n, up:!!c.up, ...(c.rev ? { rev:true } : {}) }));
+  if (S.centre) cards.push({ position:"Turning point", card:S.centre.n, up:!!S.centre.up, ...(S.centre.rev ? { rev:true } : {}) });
   const data = kind === "npc" ? { name, icon:ICONS[S.setIcon].n, concept:"", spread:reading } : { name, reading };
   const id = S.campaignId || CC.makeId(kind);
   const e = CC.upsert(kind, { id, name, source:"icon-spreads", refs:{ isNpcId:S.id }, data, spread:{ target:S.target, cards, reading } });
@@ -761,7 +794,8 @@ function renderDeck() {
     const head = h("h3", {}); const s = sv("svg", { viewBox:"-12 -12 24 24" }); sigil(k, sv("g", { fill:"none", stroke:"currentColor", "stroke-width":1.4, "stroke-linecap":"round" }, s), 10); head.append(s, ic.n);
     box.append(h("div", { class:"icongroup" }, head,
       h("div", { class:"fourcards" }, four.map(n => h("figure", {}, tcard(n, true), h("figcaption", { text:`${n} ${CARD[n].title}` })))),
-      four.map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}. ` }), CARD[n].gloss))));
+      four.map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}. ` }), CARD[n].gloss)),
+      four.filter(n => CARD[n].rev).map(n => h("p", { class:"gl" }, h("b", { text:`${CARD[n].title}, reversed. ` }), CARD[n].rev.gloss))));
   });
 }
 function renderNpcs() {
@@ -771,7 +805,7 @@ function renderNpcs() {
     const conf = h("div", { class:"row" });
     box.append(h("article", { class:"npc" },
       h("div", { class:"row", style:"justify-content:space-between" }, h("h3", { style:"margin:0", text:x.name || "Unnamed NPC" }), h("span", { class:"eyebrow", text:`Born under ${ICONS[x.setIcon].n}` })),
-      h("div", { class:"cards" }, [...x.cards, ...(x.centre ? [x.centre] : [])].map(c => tcard(c.n, true))),
+      h("div", { class:"cards" }, [...x.cards, ...(x.centre ? [x.centre] : [])].map(c => tcard(c.n, true, null, "", c.rev))),
       h("pre", { text:markdown(x).split("\n").slice(2).join("\n") }),
       h("label", { class:"field", style:"margin-top:6px" }, h("span", { text:"Notes" }), h("textarea", { rows:"2", value:x.notes || "", oninput:e => { x.notes = e.target.value; saveNpcs(); } })),
       h("div", { class:"row", style:"margin-top:6px" },
@@ -824,7 +858,9 @@ document.querySelectorAll("#target button").forEach(b => b.addEventListener("cli
 }));
 document.querySelectorAll("#size button").forEach(b => b.addEventListener("click", () => { const v = +b.dataset.v; if (v === S.size) return; S.size = v; if (S.cards.length) { const keep = S.cards; S.cards = v === 3 ? setFor(S.target).three.map(i => keep[i]).filter(Boolean) : []; if (v === 5) draw(); } if (v === 3) S.centre = null; save(); syncControls(); render(); }));
 document.querySelectorAll("#layout button").forEach(b => b.addEventListener("click", () => { S.layout = b.dataset.v; if (S.layout !== "pent") S.centre = null; save(); syncControls(); render(); }));
-$("#sixth").addEventListener("change", e => { S.sixth = e.target.checked; if (!S.sixth) S.centre = null; else if (S.cards.length && !S.centre) { const used = new Set(inSpread()); const pool = NUMS.filter(n => !used.has(n)); S.centre = { n:pool[Math.floor(Math.random() * pool.length)], up:false }; } save(); render(); });
+$("#reversals").value = String(revOdds);
+$("#reversals").addEventListener("change", e => { revOdds = +e.target.value || 0; store.set("is-reversals", revOdds); });
+$("#sixth").addEventListener("change", e => { S.sixth = e.target.checked; if (!S.sixth) S.centre = null; else if (S.cards.length && !S.centre) { const used = new Set(inSpread()); const pool = NUMS.filter(n => !used.has(n)); const n = pool[Math.floor(Math.random() * pool.length)]; S.centre = { n, up:false, rev:rollRev(n) }; } save(); render(); });
 $("#draw").addEventListener("click", () => { S.id = uid(); S.free = {}; S.owedTo = ""; draw(); $("#draw-status").textContent = $("#facedown").checked ? "Dealt face down. Turn each card when you're ready to read it." : ""; });
 $("#turn-all").addEventListener("click", () => { S.cards.forEach(c => c.up = true); if (S.centre) S.centre.up = true; save(); render(); });
 $("#copy").addEventListener("click", e => { if (S.cards.length) copy(markdown(), e.target); });

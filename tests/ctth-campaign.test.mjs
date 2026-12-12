@@ -41,6 +41,14 @@ test('entities round-trip with stable ids and their tool of origin', () => {
   assert.ok(C.all('npc').length === 1);
 });
 
+test('a reversed card keeps its orientation, and an upright one gains no flag', () => {
+  reset();
+  const npc = C.upsert('npc', { name: 'Test 6', source: 'icon-spreads', data: {}, spread: { target: 'npc', cards: [{ position: 'Serves', card: 33, up: true, rev: true }, { position: 'Want', card: 34, up: true }], reading: '' } });
+  const again = C.get('npc', npc.id);
+  assert.equal(again.spread.cards[0].rev, true);
+  assert.equal('rev' in again.spread.cards[1], false);
+});
+
 test('a write keeps the id, keeps created, and moves updated', async () => {
   reset();
   const first = C.upsert('mission', { name: 'Recover a missing courier', source: 'mission-board', data: { employer: 'The Consortium' } });
