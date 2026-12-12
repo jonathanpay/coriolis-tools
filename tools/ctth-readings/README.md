@@ -34,6 +34,19 @@ pentagon, neighbours are a shadow and cards two places apart are an echo. On a l
 cards further apart are read as a pair across the spread. The page marks them on the
 cloth and in the reading.
 
+**Reversals.** Optional, and off unless *Reversals* under The draw is set (one card in
+six, four or two; kept in `is-reversals`). A reversed card lies upside down and shows
+another face of its Icon: one of the aspects the Church of the Icons cast out. Aspects
+are assigned card by card in `REVERSED` in `index.html`, so an Icon with three aspects
+can spread them over its four cards and the Deckhand repeats the Waba. Only cards with
+an entry there can come up reversed; six are written so far (24 the Almsgiver, 26 the
+Miser, 33 the Waba, 41 the Butcher, 45 the Ensnarer, 52 the Whisperer). A reversed card
+reads its reversed prompt from `reversed` in `data/prompts.json`, or its reversed gloss,
+and never the upright prompt. Each card carries `rev` beside `up`: `up` is face up on
+the cloth, `rev` is the orientation, so a reversed card still counts for shadows and
+echoes. Where canon gives the Icon more than one other face (`ASPECTS`), a reversed card's reading has *Looking for another face?*, listing the rest with short glosses; *Use this face* stores the choice as `face` on the card. A chosen face reads its `ASPECTS` gloss and no prompt, because reversed prompts are written for the card's suggested face. The reading's Reverse button flips an eligible card by hand. `rev` travels to
+the campaign, the Markdown copy and saved NPCs.
+
 ## Three readings
 
 The same deck reads three things. **Reading for** chooses which set of positions is
