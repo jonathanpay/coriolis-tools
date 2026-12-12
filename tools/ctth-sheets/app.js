@@ -80,7 +80,7 @@ function repeats(grid,fields,label){const s=current();s.entries.forEach((obj,i)=
  if(obj.cid&&CAMPAIGN){const linked=CAMPAIGN.get(type,obj.cid);section.append(el('div',{class:'campaign-link no-print'},el('span',{class:'campaign-chip',text:'Campaign'}),el('span',{class:'campaign-name',text:(linked&&linked.name)||'shared'}),type==='npc'?el('a',{class:'mini',href:`/tools/ctth-readings/?npc=${encodeURIComponent(obj.cid)}`,text:'Draw a spread'}):null,type==='mission'?el('a',{class:'mini',href:`/tools/ctth-readings/?mission=${encodeURIComponent(obj.cid)}`,text:'Read the twist'}):null,el('button',{class:'mini',text:'Unlink',onclick:()=>{delete obj.cid;touch();render();status('Unlinked here. The campaign keeps its own copy.');}})));if(type==='npc'||type==='mission')section.append(linksSection(type,obj.cid));}
  section.append(el('button',{class:'mini actions no-print',text:`Remove ${label.toLowerCase()}`,onclick:()=>{s.entries.splice(i,1);touch();render();}}));grid.append(section);
  });grid.append(el('button',{class:'btn no-print',text:`Add ${label.toLowerCase()}`,onclick:()=>{if(s.entries.length>=100)return status('Maximum 100 entries per sheet.');s.entries.push(type==='system'?{kind:'Planet'}:{});touch();render();}}));}
-function system(grid){grid.append(fieldset('System registry',[F('name','System name'),F('star','Star / stars'),F('notes','System notes','area')],current().values,true));grid.append(el('section',{class:'section wide'},el('h3',{text:'Orbital sketch'}),el('div',{id:'chart'}),el('p',{class:'note',text:'Bodies are ordered by distance. Positions use a square-root scale; add distances in AD to chart them.'})));repeats(grid,bodyFields,'Body');drawChart();}
+function system(grid){grid.append(fieldset('System registry',[F('name','System name'),F('star','Star / stars'),F('notes','System notes','area'),F('reading','Icon reading','area')],current().values,true));grid.append(el('section',{class:'section wide'},el('h3',{text:'Orbital sketch'}),el('div',{id:'chart'}),el('p',{class:'note',text:'Bodies are ordered by distance. Positions use a square-root scale; add distances in AD to chart them.'})));repeats(grid,bodyFields,'Body');drawChart();}
 function drawChart(){const container=$('#chart');if(!container)return;const ns='http://www.w3.org/2000/svg',sv=(tag,attrs={},text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n;};const svg=sv('svg',{class:'orbit-chart',viewBox:'0 0 800 140',role:'img','aria-label':'System orbital sketch'});svg.append(sv('line',{x1:35,y1:65,x2:770,y2:65,stroke:'currentColor',opacity:.4}),sv('circle',{cx:35,cy:65,r:12,fill:'currentColor'}));const bodies=current().entries.filter(b=>b.distance!==''&&b.distance!=null&&Number.isFinite(+b.distance)&&+b.distance>=0).sort((a,b)=>+a.distance-+b.distance),max=Math.max(1,...bodies.map(b=>+b.distance));bodies.forEach((b,i)=>{const x=75+Math.sqrt(+b.distance/max)*670;svg.append(sv('circle',{cx:x,cy:65,r:b.kind==='Gas giant'?9:5,fill:b.kind==='Asteroid belt'?'none':'currentColor',stroke:'currentColor'}),sv('text',{x,y:i%2?105:27,'text-anchor':'middle',fill:'currentColor','font-size':11},(b.name||`Body ${i+1}`).slice(0,24)),sv('text',{x,y:i%2?120:42,'text-anchor':'middle',fill:'currentColor','font-size':10},b.distance+' AD'));});if(!bodies.length)svg.append(sv('text',{x:400,y:100,'text-anchor':'middle',fill:'currentColor','font-size':13},'Add body distances to draw your system'));container.replaceChildren(svg);}
 function presetPicker(kind,obj,index){
  const select=el('select',{'aria-label':kind==='ship'?'Ship model preset':`NPC ${index+1} archetype`},el('option',{value:'',text:'Choose a '+(kind==='ship'?'ship model':'typical NPC')}));
@@ -98,6 +98,7 @@ const saveCampaign=CAMPAIGN?CAMPAIGN.saver(700):()=>{};
 const seen=new Map();
 const SHIP_TABLES=['crew','modules','weapons','features','log'];
 const isRepeatable=()=>type==='npc'||type==='mission';
+const readingKey=kind=>kind==='mission'||kind==='system'?'reading':'spread';
 function flatData(obj){const out={};for(const [k,v] of Object.entries(obj)){if(k==='cid'||k==='updated'||k==='rollLog')continue;if(typeof v==='string'||typeof v==='number'||typeof v==='boolean')out[k]=v;}return out;}
 function tablesFor(){const s=current(),out={};if(type==='ship')for(const k of SHIP_TABLES)out[k]=structuredClone(s.tables[k]||[]);if(type==='system')out.bodies=structuredClone(s.entries);return out;}
 function entityFor(obj){return {id:obj.cid,name:obj.name||undefined,source:'sheets',data:{...flatData(obj),...tablesFor()},refs:{sheetId:current().id}};}
@@ -112,7 +113,7 @@ function shareSheet(){
  touch();render();
  status(n?`Shared ${n===1?`“${single}”`:`${n} entries from “${title(s)}”`} with the campaign. The Mission Board and Icon Readings can see ${n===1?'it':'them'} now.`:'Give the sheet a name first. There is nothing to share yet.');
 }
-function fromEntity(e,kind){const o={cid:e.id};for(const [k,v] of Object.entries(e.data||{})){if(k==='bodies'||SHIP_TABLES.includes(k))continue;o[k]=v;}if(!o.name&&e.name)o.name=e.name;if(e.spread&&e.spread.reading&&!o[kind==='mission'?'reading':'spread'])o[kind==='mission'?'reading':'spread']=e.spread.reading;return o;}
+function fromEntity(e,kind){const o={cid:e.id};for(const [k,v] of Object.entries(e.data||{})){if(k==='bodies'||SHIP_TABLES.includes(k))continue;o[k]=v;}if(!o.name&&e.name)o.name=e.name;const rk=readingKey(kind);if(e.spread&&e.spread.reading&&!o[rk])o[rk]=e.spread.reading;return o;}
 function importEntity(kind,id){
  if(!CAMPAIGN)return status('The campaign store did not load. Reload the page and try again.');
  const e=CAMPAIGN.get(kind,id);if(!e)return status('That entry is no longer in the campaign.');
@@ -136,7 +137,7 @@ function applyEntity(obj,e,kind){
  let changed=false;const set=(k,v)=>{if(v===undefined||v===null)return;if(obj[k]!==v){obj[k]=v;changed=true;}};
  for(const [k,v] of Object.entries(e.data||{})){if(k==='bodies'||SHIP_TABLES.includes(k))continue;if(typeof v!=='string'&&typeof v!=='number'&&typeof v!=='boolean')continue;set(k,v);}
  if(e.name&&!Object.hasOwn(e.data||{},'name')&&obj.name!==e.name)set('name',e.name);
- if(e.spread&&e.spread.reading&&!Object.hasOwn(e.data||{},kind==='mission'?'reading':'spread'))set(kind==='mission'?'reading':'spread',e.spread.reading);
+ if(e.spread&&e.spread.reading&&!Object.hasOwn(e.data||{},readingKey(kind)))set(readingKey(kind),e.spread.reading);
  if(kind==='system'&&Array.isArray(e.data.bodies)&&JSON.stringify(obj.bodies||[])!==JSON.stringify(e.data.bodies)){current().entries=structuredClone(e.data.bodies);changed=true;}
  if(kind==='ship')for(const k of SHIP_TABLES)if(Array.isArray(e.data[k])&&JSON.stringify(current().tables[k]||[])!==JSON.stringify(e.data[k])){current().tables[k]=structuredClone(e.data[k]);changed=true;}
  return changed;
@@ -173,6 +174,7 @@ function render(){const s=current();type=s.type;$('#types').replaceChildren(...O
  if(type==='ship')grid.append(presetPicker('ship'));
  if(type==='character')character(grid);if(type==='ship')ship(grid);if(type==='system')system(grid);
  if(type==='mission'){grid.append(fieldset('Mission board',[F('name','Board name'),F('concept','Group concept',Object.values(CONCEPTS)),F('notes','Board notes','area')],s.values,true));repeats(grid,missionFields,'Mission');}
+ if(type==='system'&&CAMPAIGN&&s.values.cid)grid.append(el('div',{class:'campaign-link no-print section wide'},el('span',{class:'campaign-chip',text:'Campaign'}),el('a',{class:'mini',href:`/tools/ctth-readings/?system=${encodeURIComponent(s.values.cid)}`,text:'Read this place'})));
  if((type==='system'||type==='ship')&&CAMPAIGN&&s.values.cid){const l=linksSection(type,s.values.cid);l.classList.add('section','wide');grid.append(l);}
  if(type==='npc'){grid.append(fieldset('Cast of characters',[F('name','Collection name'),F('notes','Notes','area')],s.values,true));repeats(grid,npcFields,'NPC');}
  updateDerived();updateDataStatus();updateCampaign();requestAnimationFrame(()=>document.querySelectorAll('textarea').forEach(grow));}

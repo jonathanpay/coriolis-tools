@@ -220,7 +220,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
     </div>
     <div class="card stack">
       <h2>The draw</h2>
-      <div class="field"><span>Reading for</span><div class="seg" id="target"><button type="button" data-v="npc">An NPC</button><button type="button" data-v="twist">A twist</button><button type="button" data-v="story">The story</button></div></div>
+      <div class="field"><span>Reading for</span><div class="seg" id="target"><button type="button" data-v="npc">An NPC</button><button type="button" data-v="twist">A twist</button><button type="button" data-v="story">The story</button><button type="button" data-v="system">A place</button></div></div>
       <div class="field"><span>Spread</span><div class="seg" id="size"><button type="button" data-v="5">Five cards</button><button type="button" data-v="3">Three cards</button></div></div>
       <div class="field"><span>Layout</span><div class="seg" id="layout"><button type="button" data-v="line">Line</button><button type="button" data-v="pent">Pentagon</button><button type="button" data-v="free">Free</button></div></div>
       <label class="check" id="sixth-wrap"><input type="checkbox" id="sixth"> A sixth card face down at the centre: the turning point</label>
@@ -309,7 +309,7 @@ footer.notice{margin-top:24px;padding-top:10px;border-top:1px solid var(--line-s
 
       <h3>Twists and stories</h3>
       <p>This is not a mission generator. The books' own tables already build a job: employer, task, place, complication, reward. What they cannot roll is the thing that was not in the brief, so the deck reads that instead. Set <i>Reading for</i> to <b>A twist</b> and five cards answer: <b>The turn</b> (what changes the job's meaning), <b>The tell</b> (what was visible all along), <b>The silence</b> (who knew, and let it happen), <b>The cost</b> (what it takes that the fee does not cover) and <b>The after</b> (how things stand once it lands). Three cards cut it to the turn, the tell and the cost.</p>
-      <p>Use it beside a job you have already rolled and take whichever card contradicts what you had. <b>The story</b> reads a whole arc instead: Opening, Pressure, Turn, Secret, Reckoning.</p>
+      <p>Use it beside a job you have already rolled and take whichever card contradicts what you had. <b>The story</b> reads a whole arc instead: Opening, Pressure, Turn, Secret, Reckoning. <b>A place</b> reads a system or a port: the face, the strain, the hand, the secret and the draw.</p>
 
       <h3>Where the words come from</h3>
       <p>Each card carries a short gloss, and where one has been written, a prompt for the position it fell in. The prompt answers the question the position asks; the gloss stays underneath as colour. The prompts are being written a card at a time, so a position without one yet shows the gloss alone. When two cards share an Icon, a line under both says what the repetition means.</p>
@@ -410,6 +410,13 @@ const POS_TURN = [
   { k:"cost", n:"The cost", q:"What it takes that the fee does not cover", use:"What the crew pays in something other than birr" },
   { k:"after", n:"The after", q:"How things stand once it lands", use:"The state of the port, the patron or the crew" }
 ];
+const POS_PLACE = [
+  { k:"face", n:"The face", q:"What the place shows a visitor", use:"The first impression at the docks or the gate" },
+  { k:"strain", n:"The strain", q:"What is wearing it down", use:"The slow trouble under the day's business" },
+  { k:"hand", n:"The hand", q:"Who really decides here", use:"The faction, family or Icon behind the counter" },
+  { k:"secret", n:"The secret", q:"What it keeps from outsiders", use:"What a crew finds out by staying too long" },
+  { k:"draw", n:"The draw", q:"Why anyone comes, or cannot leave", use:"The hook for a crew passing through" }
+];
 const POS_STORY = [
   { k:"opening", n:"Opening", q:"Where the story starts", use:"The scene the crew walks into" },
   { k:"pressure", n:"Pressure", q:"What is closing in", use:"The cost of waiting" },
@@ -421,6 +428,7 @@ const POS_STORY = [
 const SETS = {
   npc:{ five:POS5, three:[0, 2, 3], nom:"An NPC", label:"NPC", none:"Unnamed NPC", idea:"Rafiq the chandler" },
   twist:{ five:POS_TURN, three:[0, 1, 3], nom:"A twist", label:"Twist", none:"Untitled twist", idea:"What the Ibis was carrying" },
+  system:{ five:POS_PLACE, three:[0, 2, 3], nom:"A place", label:"Place", none:"Unnamed place", idea:"Kua, the old docks" },
   story:{ five:POS_STORY, three:[0, 2, 4], nom:"The story", label:"Story", none:"Untitled story", idea:"The fall of the House of Bakr" }
 };
 const setFor = t => SETS[t] || SETS.npc;
@@ -657,7 +665,7 @@ function slot(i, P, rels, extra) {
 let dragMoved = false;
 function renderSpread() {
   const box = $("#spread"), P = posFor(S.size, S.target), rels = relations();
-  const origin = S.target === "npc" ? `born under ${ICONS[S.setIcon].n}` : S.target === "twist" ? "a turn in the job" : "the shape of the story";
+  const origin = S.target === "npc" ? `born under ${ICONS[S.setIcon].n}` : S.target === "twist" ? "a turn in the job" : S.target === "system" ? "the face of the place" : "the shape of the story";
   $("#cloth-cap").textContent = S.cards.length
     ? `${S.name || setFor(S.target).nom} · ${origin} · ${S.size} cards, ${({ line:"in a line", pent:"on the pentagon", free:"laid freely" })[S.layout]}`
     : S.name ? `${S.name} · no cards drawn yet` : "Shuffle and draw to begin";
@@ -771,7 +779,7 @@ function plainReading(x = S) {
 
 /* ---------- the campaign: one record shared with Coriolis Sheets and the Mission Board ---------- */
 const CAMPAIGN = () => window.CtthCampaign || null;
-const CAMPAIGN_KINDS = ["npc", "mission", "story"];
+const CAMPAIGN_KINDS = ["npc", "mission", "story", "system"];
 
 function renderCampaign() {
   const CC = CAMPAIGN(), card = $("#campaign-card"), pick = $("#campaign-pick");
@@ -788,7 +796,7 @@ function renderCampaign() {
 
 /* ---------- what is being read: the campaign entity and what is linked to it ---------- */
 const KIND_LABEL = { npc:"NPC", mission:"Job", system:"System", ship:"Ship", story:"Story", map:"Map" };
-const kindOfTarget = t => (t === "twist" ? "mission" : t === "story" ? "story" : "npc");
+const kindOfTarget = t => (t === "twist" ? "mission" : t === "story" ? "story" : t === "system" ? "system" : "npc");
 // The facts a reading can lean on, as [label, text] pairs, read from the entity and its links.
 function contextFor(kind, id) {
   const CC = CAMPAIGN(); if (!CC || !id) return null;
@@ -868,7 +876,7 @@ function sendToCampaign() {
   const CC = CAMPAIGN();
   if (!CC) { $("#draw-status").textContent = "The campaign store did not load. Reload the page and try again."; return; }
   if (!S.cards.length) { $("#draw-status").textContent = "Draw a spread first."; return; }
-  const kind = S.target === "twist" ? "mission" : S.target === "story" ? "story" : "npc";
+  const kind = kindOfTarget(S.target);
   const t = setFor(S.target);
   const name = (S.name || "").trim() || t.none;
   const reading = plainReading();
@@ -885,6 +893,8 @@ function sendToCampaign() {
   S.campaignId = e.id; save(); renderCampaign();
   $("#draw-status").textContent = kind === "npc"
     ? `Sent ${name} to the campaign as an NPC. It will appear in the NPC sheet, with this reading as its Icon spread.`
+    : kind === "system"
+      ? `Sent ${name} to the campaign as a place. It shows in the Icon reading field of its system sheet.`
     : kind === "mission"
       ? `Sent ${name} to the campaign as a twist. It shows on a mission sheet's Icon reading field.`
       : `Sent ${name} to the campaign as a story.`;
@@ -942,10 +952,11 @@ function render() { renderSpread(); renderReadings(); renderContext(); }
 function syncControls() {
   const t = setFor(S.target);
   $("#npc-name").value = S.name || ""; $("#npc-name").placeholder = t.idea; $("#set-icon").value = String(S.setIcon || 0); $("#sixth").checked = !!S.sixth;
-  $("#subject-h").textContent = S.target === "npc" ? "The NPC" : S.target === "twist" ? "The twist" : "The story";
+  $("#subject-h").textContent = S.target === "npc" ? "The NPC" : S.target === "twist" ? "The twist" : S.target === "system" ? "The place" : "The story";
   $("#set-icon-wrap").hidden = t !== SETS.npc;
   $("#subject-note").textContent = t === SETS.npc ? "The set Icon never changes. The cards are prompts for this story."
     : S.target === "twist" ? "The cards read the turn: what it changes, what was visible, who knew, what it costs, and what is left."
+    : S.target === "system" ? "The cards read a place: what it shows, what strains it, who holds it, what it hides, and what draws people in."
     : "The cards read the arc: how it opens, what closes in, where it turns, and what it comes to.";
   document.querySelectorAll("#target button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.target)));
   document.querySelectorAll("#size button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === S.size)));
